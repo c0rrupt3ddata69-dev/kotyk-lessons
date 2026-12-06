@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kotyk Lessons</title>
+  <meta name="theme-color" content="#0f0f11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kotyk Lessons">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="cat" viewBox="0 0 100 100">
+        <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
+        <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
+        <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
+        <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+        <ellipse cx="50" cy="58" rx="32" ry="28" style="fill:var(--w1,#e5619b)"/>
+        <ellipse cx="38" cy="56" rx="3.5" ry="5" style="fill:var(--eye,#0f0f11)"/>
+        <ellipse cx="62" cy="56" rx="3.5" ry="5" style="fill:var(--eye,#0f0f11)"/>
+        <polygon points="46,64 54,64 50,69" style="fill:var(--eye,#0f0f11)"/>
+        <path d="M50 69 Q46 74 42 72 M50 69 Q54 74 58 72" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--eye,#0f0f11)"/>
+        <path d="M24 62 L6 58 M24 67 L7 70 M76 62 L94 58 M76 67 L93 70" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--w2,#f4a3c4)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <header class="top">
+      <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
+      <h1>Kotyk Lessons</h1>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-calendar">
+        <div class="screen-head">
+          <div>
+            <h2 id="cal-title">Календар</h2>
+            <p id="cal-range"></p>
+          </div>
+          <div class="head-actions">
+            <button class="icon-btn" id="cal-prev" aria-label="Попередній тиждень">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="small-btn" id="cal-today">Сьогодні</button>
+            <button class="icon-btn" id="cal-next" aria-label="Наступний тиждень">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="place-bar" id="place-bar" hidden>
+          <div class="place-info" id="place-info"></div>
+          <div class="segmented" id="place-mode">
+            <button class="seg active" data-mode="move">Перенести</button>
+            <button class="seg" data-mode="copy">Копіювати</button>
+          </div>
+          <button class="icon-btn" id="place-cancel" aria-label="Скасувати">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="cal" id="cal"></div>
+      </section>
+
+      <section class="screen" id="screen-students">
+        <div class="screen-head">
+          <h2 id="students-title">Учні</h2>
+          <div class="head-actions">
+            <button class="small-btn" id="toggle-archive">Архів</button>
+            <button class="small-btn pink" id="add-student-btn">+ Додати</button>
+          </div>
+        </div>
+        <div class="segmented" id="students-mode">
+          <button class="seg active" data-mode="students">Учні</button>
+          <button class="seg" data-mode="groups">Групи</button>
+        </div>
+        <div class="list" id="students-list"></div>
+      </section>
+
+      <section class="screen" id="screen-finance">
+        <div class="screen-head">
+          <div>
+            <h2>Фінанси</h2>
+            <p id="fin-month"></p>
+          </div>
+          <div class="head-actions">
+            <button class="icon-btn" id="fin-prev" aria-label="Попередній місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="icon-btn" id="fin-next" aria-label="Наступний місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="segmented" id="fin-mode">
+          <button class="seg active" data-mode="month">За місяць</button>
+          <button class="seg" data-mode="total">Накопичувально</button>
+        </div>
+        <div id="fin-content"></div>
+      </section>
+
+      <section class="screen" id="screen-more">
+        <h2>Ще</h2>
+        <div class="more-card">
+          <h3 class="more-title">Резервна копія</h3>
+          <p class="more-text">Дані зберігаються лише на цьому пристрої. Зберігай копію регулярно, особливо перед очищенням даних Safari чи видаленням застосунку.</p>
+          <p class="backup-status" id="backup-status"></p>
+          <button class="btn full" id="export-btn">Зберегти копію</button>
+          <button class="btn ghost full" id="import-btn">Відновити з файлу</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <p class="more-text" id="data-summary"></p>
+        </div>
+      </section>
+    </main>
+
+    <div class="quick" id="quick-menu">
+      <button data-action="lesson">Урок</button>
+      <button data-action="student">Учень</button>
+      <button data-action="payment">Оплата</button>
+    </div>
+
+    <nav class="tabbar">
+      <button class="tab active" data-screen="calendar">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Календар
+      </button>
+      <button class="tab" data-screen="students">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.2.6 3.5 2.4 3.5 5.8"/></svg>
+        Учні
+      </button>
+      <div class="fab-slot"></div>
+      <button class="tab" data-screen="finance">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>
+        Фінанси
+      </button>
+      <button class="tab" data-screen="more">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+        Ще
+      </button>
+      <button class="fab" id="fab" aria-label="Швидкі дії">
+        <svg aria-hidden="true"><use href="#cat"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <dialog id="payment-dialog">
+    <form id="payment-form">
+      <h3 id="payment-dialog-title">Нова оплата</h3>
+
+      <label class="field">Учень
+        <select name="payStudent"></select>
+      </label>
+      <label class="field">Сума, ₴
+        <input name="payAmount" type="number" inputmode="numeric" min="1" step="1" required>
+      </label>
+      <div class="field-row">
+        <label class="field">Дата
+          <input name="payDate" type="date" required>
+        </label>
+        <label class="field">За місяць
+          <input name="payMonth" type="month" required>
+        </label>
+      </div>
+      <label class="field">Нотатка
+        <input name="payNote" autocomplete="off">
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="payment-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost danger full" id="payment-delete-btn" hidden>Видалити оплату</button>
+    </form>
+  </dialog>
+
+  <dialog id="lesson-dialog">
+    <form id="lesson-form">
+      <h3 id="lesson-dialog-title">Новий урок</h3>
+
+      <label class="field">Хто
+        <select name="lessonTarget"></select>
+      </label>
+      <label class="field">Дата
+        <input name="lessonDate" type="date" required>
+      </label>
+      <div class="field-row">
+        <label class="field">Початок
+          <input name="lessonStart" type="time" required>
+        </label>
+        <label class="field">Тривалість
+          <select name="lessonDuration"></select>
+        </label>
+      </div>
+      <label class="field">Ціна з людини, ₴
+        <input name="lessonPrice" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <label class="field">Статус
+        <select name="lessonStatus">
+          <option value="planned">Заплановано</option>
+          <option value="done">Проведено</option>
+          <option value="cancelled">Скасовано</option>
+        </select>
+      </label>
+
+      <div class="field" id="attendance-section" hidden>Результат уроку
+        <div id="attendance-list"></div>
+        <div class="att-total" id="att-total"></div>
+      </div>
+
+      <div id="repeat-fields">
+        <label class="field">Повторювати
+          <select name="lessonRepeat">
+            <option value="none">Не повторювати</option>
+            <option value="1">Щотижня</option>
+            <option value="2">Раз на 2 тижні</option>
+          </select>
+        </label>
+        <label class="field" id="repeat-until-field" hidden>Повторювати до
+          <input name="lessonUntil" type="date">
+        </label>
+      </div>
+
+      <label class="check" id="apply-future-field" hidden>
+        <input type="checkbox" name="applyFuture">
+        <span>Змінити також усі наступні уроки серії</span>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="lesson-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost full" id="lesson-extend-btn" hidden>Продовжити серію ще на 3 місяці</button>
+      <button type="button" class="btn ghost danger full" id="lesson-delete-btn" hidden>Видалити урок</button>
+      <button type="button" class="btn ghost danger full" id="lesson-delete-future-btn" hidden>Видалити цей і наступні</button>
+    </form>
+  </dialog>
+
+  <dialog id="student-dialog">
+    <form id="student-form">
+      <h3 id="dialog-title">Новий учень</h3>
+
+      <label class="field">Ім'я
+        <input name="fullName" required autocomplete="off">
+      </label>
+      <label class="field">Телефон
+        <input name="phone" type="tel">
+      </label>
+      <label class="field">Рівень англійської
+        <select name="englishLevel">
+          <option value="">Не визначено</option>
+          <option>A1</option>
+          <option>A2</option>
+          <option>B1</option>
+          <option>B2</option>
+          <option>C1</option>
+          <option>C2</option>
+        </select>
+      </label>
+      <label class="field">Контакт батьків
+        <input name="parentContact">
+      </label>
+      <label class="field">Ціна за урок, ₴
+        <input name="defaultPrice" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <label class="field">Нотатка
+        <textarea name="note"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost full" id="archive-btn" hidden>В архів</button>
+    </form>
+  </dialog>
+
+  <dialog id="group-dialog">
+    <form id="group-form">
+      <h3 id="group-dialog-title">Нова група</h3>
+
+      <label class="field">Назва
+        <input name="groupName" required autocomplete="off">
+      </label>
+      <label class="field">Ціна з людини за урок, ₴
+        <input name="groupPrice" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <div class="field">Учні групи
+        <div class="checks" id="group-members"></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="group-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost full" id="group-archive-btn" hidden>В архів</button>
+    </form>
+  </dialog>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1657 @@
+// ---------- Settings (easy to change) ----------
+
+const CAL_START_HOUR = 9;   // calendar starts at 09:00
+const CAL_END_HOUR = 22;    // calendar ends at 22:00
+const HOUR_PX = 56;         // height of one hour in the grid
+const SNAP_MIN = 30;        // tapping the grid snaps to 30 minutes
+const MOVE_SNAP_MIN = 15;   // moving / copying lessons snaps to 15 minutes
+const LONG_PRESS_MS = 450;  // how long to hold a lesson to pick it up
+const DURATIONS = [30, 45, 60, 90, 120];
+
+const MONTHS = [
+  "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень",
+  "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень",
+];
+const MONTHS_SHORT = [
+  "січ", "лют", "бер", "кві", "тра", "чер",
+  "лип", "сер", "вер", "жов", "лис", "гру",
+];
+const DAY_NAMES = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+
+// ---------- Navigation ----------
+
+const tabs = document.querySelectorAll(".tab");
+const screens = document.querySelectorAll(".screen");
+const fab = document.getElementById("fab");
+const quickMenu = document.getElementById("quick-menu");
+
+function showScreen(name) {
+  screens.forEach((screen) => {
+    screen.classList.toggle("active", screen.id === `screen-${name}`);
+  });
+  tabs.forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.screen === name);
+  });
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    showScreen(tab.dataset.screen);
+    quickMenu.classList.remove("open");
+  });
+});
+
+fab.addEventListener("click", () => {
+  quickMenu.classList.toggle("open");
+});
+
+quickMenu.querySelectorAll("button").forEach((button) => {
+  button.addEventListener("click", () => {
+    quickMenu.classList.remove("open");
+    const action = button.dataset.action;
+
+    if (action === "student") {
+      setMode("students");
+      showScreen("students");
+      openStudentForm();
+    } else if (action === "lesson") {
+      showScreen("calendar");
+      openLessonForm(null, {
+        date: toDateKey(new Date()),
+        startTime: defaultStartTime(),
+      });
+    } else if (action === "payment") {
+      showScreen("finance");
+      openPaymentForm();
+    } else {
+      alert(`Тут буде форма: ${button.textContent}`);
+    }
+  });
+});
+
+// ---------- Shared helpers ----------
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function pluralStudents(count) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (last === 1 && lastTwo !== 11) return `${count} учень`;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} учні`;
+  return `${count} учнів`;
+}
+
+function pad(number) {
+  return String(number).padStart(2, "0");
+}
+
+function toDateKey(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function parseDateKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function addDays(date, count) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + count);
+  return result;
+}
+
+function startOfWeek(date) {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const shift = (result.getDay() + 6) % 7; // Monday = 0
+  result.setDate(result.getDate() - shift);
+  return result;
+}
+
+function timeToMinutes(time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function minutesToTime(totalMinutes) {
+  return `${pad(Math.floor(totalMinutes / 60))}:${pad(totalMinutes % 60)}`;
+}
+
+function durationLabel(minutes) {
+  if (minutes < 60) return `${minutes} хв`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} год ${rest} хв` : `${hours} год`;
+}
+
+function defaultStartTime() {
+  const nextHour = new Date().getHours() + 1;
+  const hour = nextHour < CAL_START_HOUR || nextHour > CAL_END_HOUR - 2 ? 16 : nextHour;
+  return `${pad(hour)}:00`;
+}
+
+// ---------- State ----------
+
+const studentsList = document.getElementById("students-list");
+const studentsTitle = document.getElementById("students-title");
+const toggleArchiveButton = document.getElementById("toggle-archive");
+const modeButtons = document.querySelectorAll("#students-mode .seg");
+
+let students = [];
+let groups = [];
+let lessons = [];
+let payments = [];
+let studentsById = new Map();
+let groupsById = new Map();
+let mode = "students";
+let showArchived = false;
+let weekStart = startOfWeek(new Date());
+
+async function loadAll() {
+  students = await dbGetAll("students");
+  groups = await dbGetAll("groups");
+  lessons = await dbGetAll("lessons");
+  payments = await dbGetAll("payments");
+  studentsById = new Map(students.map((student) => [student.id, student]));
+  groupsById = new Map(groups.map((group) => [group.id, group]));
+  renderList();
+  renderCalendar();
+  renderFinance();
+  renderMore();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  studentsTitle.textContent = mode === "students" ? "Учні" : "Групи";
+  modeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.mode === mode);
+  });
+  renderList();
+}
+
+function renderList() {
+  if (mode === "students") {
+    renderStudents();
+  } else {
+    renderGroups();
+  }
+}
+
+modeButtons.forEach((button) => {
+  button.addEventListener("click", () => setMode(button.dataset.mode));
+});
+
+toggleArchiveButton.addEventListener("click", () => {
+  showArchived = !showArchived;
+  toggleArchiveButton.textContent = showArchived ? "Активні" : "Архів";
+  renderList();
+});
+
+document.getElementById("add-student-btn").addEventListener("click", () => {
+  if (mode === "students") {
+    openStudentForm();
+  } else {
+    openGroupForm();
+  }
+});
+
+// ---------- Students ----------
+
+const studentDialog = document.getElementById("student-dialog");
+const studentForm = document.getElementById("student-form");
+const dialogTitle = document.getElementById("dialog-title");
+const archiveButton = document.getElementById("archive-btn");
+
+let editingStudent = null;
+
+function renderStudents() {
+  const visible = students
+    .filter((student) => student.isArchived === showArchived)
+    .sort((a, b) => a.name.localeCompare(b.name, "uk"));
+
+  studentsList.innerHTML = "";
+
+  if (visible.length === 0) {
+    const text = showArchived
+      ? "Архів порожній"
+      : "Поки немає учнів. Натисни «+ Додати».";
+    studentsList.append(el("p", "empty", text));
+    return;
+  }
+
+  visible.forEach((student) => {
+    const card = el("button", "student-card");
+    const info = el("div", "info");
+    const meta = [
+      student.englishLevel,
+      student.defaultPrice ? `${student.defaultPrice} ₴` : "",
+    ].filter(Boolean).join(" · ");
+
+    info.append(el("div", "name", student.name));
+    if (meta) info.append(el("div", "meta", meta));
+
+    card.append(el("div", "avatar", student.name[0].toUpperCase()), info);
+    card.addEventListener("click", () => openStudentForm(student));
+    studentsList.append(card);
+  });
+}
+
+function openStudentForm(student = null) {
+  editingStudent = student;
+  const fields = studentForm.elements;
+
+  dialogTitle.textContent = student ? "Редагувати учня" : "Новий учень";
+  fields.fullName.value = student ? student.name : "";
+  fields.phone.value = student ? student.phone : "";
+  fields.englishLevel.value = student ? student.englishLevel : "";
+  fields.parentContact.value = student ? student.parentContact : "";
+  fields.defaultPrice.value = student && student.defaultPrice ? student.defaultPrice : "";
+  fields.note.value = student ? student.note : "";
+
+  archiveButton.hidden = !student;
+  if (student) {
+    archiveButton.textContent = student.isArchived ? "Повернути з архіву" : "В архів";
+  }
+
+  studentDialog.showModal();
+}
+
+studentForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = studentForm.elements;
+
+  const student = {
+    ...(editingStudent || {}),
+    name: fields.fullName.value.trim(),
+    phone: fields.phone.value.trim(),
+    englishLevel: fields.englishLevel.value,
+    parentContact: fields.parentContact.value.trim(),
+    defaultPrice: Number(fields.defaultPrice.value) || 0,
+    note: fields.note.value.trim(),
+    isArchived: editingStudent ? editingStudent.isArchived : false,
+    createdAt: editingStudent ? editingStudent.createdAt : Date.now(),
+  };
+
+  await dbPut("students", student);
+  studentDialog.close();
+  await loadAll();
+});
+
+archiveButton.addEventListener("click", async () => {
+  editingStudent.isArchived = !editingStudent.isArchived;
+  await dbPut("students", editingStudent);
+  studentDialog.close();
+  await loadAll();
+});
+
+document.getElementById("cancel-btn").addEventListener("click", () => {
+  studentDialog.close();
+});
+
+// ---------- Groups ----------
+
+const groupDialog = document.getElementById("group-dialog");
+const groupForm = document.getElementById("group-form");
+const groupDialogTitle = document.getElementById("group-dialog-title");
+const groupArchiveButton = document.getElementById("group-archive-btn");
+const groupMembers = document.getElementById("group-members");
+
+let editingGroup = null;
+
+function renderGroups() {
+  const visible = groups
+    .filter((group) => group.isArchived === showArchived)
+    .sort((a, b) => a.name.localeCompare(b.name, "uk"));
+
+  studentsList.innerHTML = "";
+
+  if (visible.length === 0) {
+    const text = showArchived
+      ? "Архів порожній"
+      : "Поки немає груп. Натисни «+ Додати».";
+    studentsList.append(el("p", "empty", text));
+    return;
+  }
+
+  visible.forEach((group) => {
+    const card = el("button", "student-card");
+    const info = el("div", "info");
+    const meta = [
+      pluralStudents(group.studentIds.length),
+      group.price ? `${group.price} ₴ з людини` : "",
+    ].filter(Boolean).join(" · ");
+
+    info.append(el("div", "name", group.name));
+    info.append(el("div", "meta", meta));
+
+    card.append(el("div", "avatar group", group.name[0].toUpperCase()), info);
+    card.addEventListener("click", () => openGroupForm(group));
+    studentsList.append(card);
+  });
+}
+
+function renderMemberChecks(selectedIds) {
+  groupMembers.innerHTML = "";
+
+  const available = students
+    .filter((student) => !student.isArchived || selectedIds.includes(student.id))
+    .sort((a, b) => a.name.localeCompare(b.name, "uk"));
+
+  if (available.length === 0) {
+    groupMembers.append(el("p", "empty", "Спочатку додай учнів."));
+    return;
+  }
+
+  available.forEach((student) => {
+    const row = el("label", "check");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = student.id;
+    checkbox.checked = selectedIds.includes(student.id);
+    row.append(checkbox, el("span", "", student.name));
+    groupMembers.append(row);
+  });
+}
+
+function openGroupForm(group = null) {
+  editingGroup = group;
+  const fields = groupForm.elements;
+
+  groupDialogTitle.textContent = group ? "Редагувати групу" : "Нова група";
+  fields.groupName.value = group ? group.name : "";
+  fields.groupPrice.value = group && group.price ? group.price : "";
+  renderMemberChecks(group ? group.studentIds : []);
+
+  groupArchiveButton.hidden = !group;
+  if (group) {
+    groupArchiveButton.textContent = group.isArchived ? "Повернути з архіву" : "В архів";
+  }
+
+  groupDialog.showModal();
+}
+
+groupForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = groupForm.elements;
+
+  const selectedIds = Array.from(groupMembers.querySelectorAll("input:checked"))
+    .map((checkbox) => Number(checkbox.value));
+
+  const group = {
+    ...(editingGroup || {}),
+    name: fields.groupName.value.trim(),
+    price: Number(fields.groupPrice.value) || 0,
+    studentIds: selectedIds,
+    isArchived: editingGroup ? editingGroup.isArchived : false,
+    createdAt: editingGroup ? editingGroup.createdAt : Date.now(),
+  };
+
+  await dbPut("groups", group);
+  groupDialog.close();
+  await loadAll();
+});
+
+groupArchiveButton.addEventListener("click", async () => {
+  editingGroup.isArchived = !editingGroup.isArchived;
+  await dbPut("groups", editingGroup);
+  groupDialog.close();
+  await loadAll();
+});
+
+document.getElementById("group-cancel-btn").addEventListener("click", () => {
+  groupDialog.close();
+});
+
+// ---------- Calendar ----------
+
+const calElement = document.getElementById("cal");
+const calTitle = document.getElementById("cal-title");
+const calRange = document.getElementById("cal-range");
+
+function lessonTitle(lesson) {
+  const source = lesson.targetType === "student" ? studentsById : groupsById;
+  const target = source.get(lesson.targetId);
+  return target ? target.name : "—";
+}
+
+function renderCalendar() {
+  const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+  const todayKey = toDateKey(new Date());
+  const hoursCount = CAL_END_HOUR - CAL_START_HOUR;
+
+  const middle = days[3];
+  calTitle.textContent = `${MONTHS[middle.getMonth()]} ${middle.getFullYear()}`;
+  calRange.textContent =
+    `${days[0].getDate()} ${MONTHS_SHORT[days[0].getMonth()]} – ` +
+    `${days[6].getDate()} ${MONTHS_SHORT[days[6].getMonth()]}`;
+
+  calElement.innerHTML = "";
+
+  // day names row
+  const header = el("div", "cal-days");
+  header.append(el("div"));
+  days.forEach((day, index) => {
+    const cell = el("div");
+    const isToday = toDateKey(day) === todayKey;
+    cell.append(
+      el("div", "", DAY_NAMES[index]),
+      el("div", isToday ? "cal-day-num today" : "cal-day-num", String(day.getDate()))
+    );
+    header.append(cell);
+  });
+  calElement.append(header);
+
+  // grid body
+  const body = el("div", "cal-body");
+  body.style.height = `${hoursCount * HOUR_PX}px`;
+
+  const times = el("div", "cal-times");
+  for (let hour = 0; hour <= hoursCount; hour++) {
+    const label = el("div", "cal-time", String(CAL_START_HOUR + hour));
+    label.style.top = `${hour * HOUR_PX}px`;
+    times.append(label);
+
+    const line = el("div", "cal-line");
+    line.style.top = `${hour * HOUR_PX}px`;
+    body.append(line);
+  }
+  body.append(times);
+
+  days.forEach((day) => {
+    const dateKey = toDateKey(day);
+    const column = el("div", dateKey === todayKey ? "cal-col today" : "cal-col");
+    column.dataset.date = dateKey;
+
+    column.addEventListener("click", (event) => {
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
+      if (pickedLesson) {
+        handlePlaceTap(column, event.clientY);
+        return;
+      }
+      const y = event.clientY - column.getBoundingClientRect().top;
+      const minutesFromStart = Math.floor((y / HOUR_PX) * 60 / SNAP_MIN) * SNAP_MIN;
+      const latest = CAL_END_HOUR * 60 - SNAP_MIN;
+      const startMinutes = Math.min(CAL_START_HOUR * 60 + minutesFromStart, latest);
+      openLessonForm(null, { date: dateKey, startTime: minutesToTime(startMinutes) });
+    });
+
+    lessons
+      .filter((lesson) => lesson.date === dateKey)
+      .forEach((lesson) => {
+        const block = el("button", `lesson ${lesson.targetType} ${lesson.status}`);
+        const top = (timeToMinutes(lesson.startTime) - CAL_START_HOUR * 60) * HOUR_PX / 60;
+        block.style.top = `${top}px`;
+        block.style.height = `${lesson.durationMin * HOUR_PX / 60 - 2}px`;
+        block.append(el("span", "", lessonTitle(lesson)));
+        if (pickedLesson && pickedLesson.id === lesson.id) block.classList.add("picked");
+
+        block.addEventListener("click", (event) => {
+          event.stopPropagation();
+          if (suppressClick) {
+            suppressClick = false;
+            return;
+          }
+          if (pickedLesson) {
+            handlePlaceTap(column, event.clientY);
+            return;
+          }
+          openLessonForm(lesson);
+        });
+        attachLessonGestures(block, lesson);
+        column.append(block);
+      });
+
+    body.append(column);
+  });
+
+  calElement.append(body);
+}
+
+document.getElementById("cal-prev").addEventListener("click", () => {
+  weekStart = addDays(weekStart, -7);
+  renderCalendar();
+});
+
+document.getElementById("cal-next").addEventListener("click", () => {
+  weekStart = addDays(weekStart, 7);
+  renderCalendar();
+});
+
+document.getElementById("cal-today").addEventListener("click", () => {
+  weekStart = startOfWeek(new Date());
+  renderCalendar();
+});
+
+// ---------- Move / copy lessons ----------
+
+const placeBar = document.getElementById("place-bar");
+const placeInfo = document.getElementById("place-info");
+const placeModeButtons = document.querySelectorAll("#place-mode .seg");
+
+let pickedLesson = null;   // the lesson chosen for moving or copying
+let pickMode = "move";     // "move" or "copy"
+let suppressClick = false; // ignore the click that follows a drag or long press
+
+// any new touch / mouse press starts a fresh interaction
+document.addEventListener("pointerdown", () => { suppressClick = false; }, true);
+
+function updatePlaceBar() {
+  placeBar.hidden = !pickedLesson;
+  if (!pickedLesson) return;
+
+  const weekday = DAY_NAMES[(parseDateKey(pickedLesson.date).getDay() + 6) % 7];
+  placeInfo.textContent =
+    `${lessonTitle(pickedLesson)} · ${weekday} ${formatShortDate(pickedLesson.date)} ${pickedLesson.startTime}\n` +
+    `Тапни клітинку`;
+  placeModeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.mode === pickMode);
+  });
+}
+
+function startPicking(lesson, block) {
+  pickedLesson = lesson;
+  pickMode = "move";
+  document.querySelectorAll(".lesson.picked").forEach((node) => node.classList.remove("picked"));
+  if (block) block.classList.add("picked");
+  updatePlaceBar();
+}
+
+function stopPicking() {
+  pickedLesson = null;
+  updatePlaceBar();
+  renderCalendar();
+}
+
+placeModeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    pickMode = button.dataset.mode;
+    updatePlaceBar();
+  });
+});
+document.getElementById("place-cancel").addEventListener("click", stopPicking);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && pickedLesson) stopPicking();
+});
+
+function minutesFromPointer(column, clientY, offsetPx, roundFn) {
+  const y = clientY - column.getBoundingClientRect().top - offsetPx;
+  const raw = (y / HOUR_PX) * 60;
+  return CAL_START_HOUR * 60 + roundFn(raw / MOVE_SNAP_MIN) * MOVE_SNAP_MIN;
+}
+
+async function placeLesson(source, dateKey, startMinutes, copy) {
+  const endMinutes = startMinutes + source.durationMin;
+  if (startMinutes < CAL_START_HOUR * 60 || endMinutes > CAL_END_HOUR * 60) {
+    alert(`Урок має бути між ${CAL_START_HOUR}:00 і ${CAL_END_HOUR}:00.`);
+    return false;
+  }
+  const startTime = minutesToTime(startMinutes);
+
+  let lesson;
+  if (copy) {
+    // a copy is a standalone planned lesson (not part of the series)
+    const { id, seriesId, repeatWeeks, ...template } = source;
+    lesson = {
+      ...template,
+      date: dateKey,
+      startTime,
+      status: "planned",
+      attendances: source.attendances.map((item) => ({ ...item, result: "attended" })),
+      createdAt: Date.now(),
+    };
+  } else {
+    if (source.date === dateKey && source.startTime === startTime) return true;
+    lesson = { ...source, date: dateKey, startTime };
+  }
+
+  if (lesson.status !== "cancelled" && findOverlap(lesson)) {
+    if (!confirm("Цей час перетинається з іншим уроком. Продовжити?")) return false;
+  }
+
+  await dbPut("lessons", lesson);
+  await loadAll();
+  return true;
+}
+
+async function handlePlaceTap(column, clientY) {
+  const startMinutes = minutesFromPointer(column, clientY, 0, Math.floor);
+  const copy = pickMode === "copy";
+  const ok = await placeLesson(pickedLesson, column.dataset.date, startMinutes, copy);
+  if (ok && !copy) stopPicking();
+}
+
+function columnAt(x, y) {
+  const target = document.elementFromPoint(x, y);
+  return target ? target.closest(".cal-col") : null;
+}
+
+function attachLessonGestures(block, lesson) {
+  block.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  block.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+
+    const isMouse = event.pointerType === "mouse";
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const grabOffsetY = event.clientY - block.getBoundingClientRect().top;
+    let longPressed = false;
+    let dragging = false;
+    let ghost = null;
+
+    const timer = setTimeout(() => {
+      longPressed = true;
+      startPicking(lesson, block);
+    }, LONG_PRESS_MS);
+
+    function cleanup() {
+      clearTimeout(timer);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", cleanup);
+      if (ghost) ghost.remove();
+      block.classList.remove("dragging");
+      document.querySelectorAll(".cal-col.drop").forEach((col) => col.classList.remove("drop"));
+    }
+
+    function moveGhost(moveEvent) {
+      ghost.style.left = `${moveEvent.clientX - block.offsetWidth / 2}px`;
+      ghost.style.top = `${moveEvent.clientY - grabOffsetY}px`;
+      ghost.classList.toggle("copy", moveEvent.ctrlKey || moveEvent.altKey || moveEvent.metaKey);
+      document.querySelectorAll(".cal-col.drop").forEach((col) => col.classList.remove("drop"));
+      const column = columnAt(moveEvent.clientX, moveEvent.clientY);
+      if (column) column.classList.add("drop");
+    }
+
+    function onMove(moveEvent) {
+      if (!dragging && !longPressed &&
+          Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 8) {
+        clearTimeout(timer);
+        if (isMouse) {
+          dragging = true;
+          ghost = block.cloneNode(true);
+          ghost.classList.add("ghost");
+          ghost.style.width = `${block.offsetWidth}px`;
+          ghost.style.height = `${block.offsetHeight}px`;
+          document.body.append(ghost);
+          block.classList.add("dragging");
+        }
+      }
+      if (dragging) moveGhost(moveEvent);
+    }
+
+    function onUp(upEvent) {
+      const wasDragging = dragging;
+      const column = wasDragging ? columnAt(upEvent.clientX, upEvent.clientY) : null;
+      const copy = upEvent.ctrlKey || upEvent.altKey || upEvent.metaKey;
+      cleanup();
+
+      if (wasDragging || longPressed) {
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 400);
+      }
+      if (column) {
+        const startMinutes = minutesFromPointer(column, upEvent.clientY, grabOffsetY, Math.round);
+        placeLesson(lesson, column.dataset.date, startMinutes, copy);
+      }
+    }
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", cleanup);
+  });
+}
+
+// ---------- Lesson form ----------
+
+const lessonDialog = document.getElementById("lesson-dialog");
+const lessonForm = document.getElementById("lesson-form");
+const lessonDialogTitle = document.getElementById("lesson-dialog-title");
+const lessonDeleteButton = document.getElementById("lesson-delete-btn");
+const lessonDeleteFutureButton = document.getElementById("lesson-delete-future-btn");
+const lessonExtendButton = document.getElementById("lesson-extend-btn");
+const repeatFields = document.getElementById("repeat-fields");
+const repeatUntilField = document.getElementById("repeat-until-field");
+const applyFutureField = document.getElementById("apply-future-field");
+const attendanceSection = document.getElementById("attendance-section");
+const attendanceList = document.getElementById("attendance-list");
+
+const RESULT_OPTIONS = [
+  ["attended", "Прийшов"],
+  ["missed_paid", "Не попередив (платно)"],
+  ["excused", "Попередив (0 ₴)"],
+];
+
+let editingLesson = null;
+
+function newSeriesId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function fillTargetSelect(selectedValue) {
+  const select = lessonForm.elements.lessonTarget;
+  select.innerHTML = "";
+
+  const studentsGroup = document.createElement("optgroup");
+  studentsGroup.label = "Учні";
+  students
+    .filter((student) => !student.isArchived || `s:${student.id}` === selectedValue)
+    .sort((a, b) => a.name.localeCompare(b.name, "uk"))
+    .forEach((student) => {
+      const option = new Option(student.name, `s:${student.id}`);
+      studentsGroup.append(option);
+    });
+
+  const groupsGroup = document.createElement("optgroup");
+  groupsGroup.label = "Групи";
+  groups
+    .filter((group) => !group.isArchived || `g:${group.id}` === selectedValue)
+    .sort((a, b) => a.name.localeCompare(b.name, "uk"))
+    .forEach((group) => {
+      const option = new Option(group.name, `g:${group.id}`);
+      groupsGroup.append(option);
+    });
+
+  if (studentsGroup.children.length) select.append(studentsGroup);
+  if (groupsGroup.children.length) select.append(groupsGroup);
+
+  if (selectedValue) select.value = selectedValue;
+}
+
+function fillDurationSelect(selectedMinutes) {
+  const select = lessonForm.elements.lessonDuration;
+  select.innerHTML = "";
+  const options = DURATIONS.includes(selectedMinutes)
+    ? DURATIONS
+    : [...DURATIONS, selectedMinutes].sort((a, b) => a - b);
+  options.forEach((minutes) => {
+    select.append(new Option(durationLabel(minutes), String(minutes)));
+  });
+  select.value = String(selectedMinutes);
+}
+
+function priceForTarget(value) {
+  const [type, idText] = value.split(":");
+  const id = Number(idText);
+  if (type === "s") {
+    const student = studentsById.get(id);
+    return student ? student.defaultPrice : 0;
+  }
+  const group = groupsById.get(id);
+  return group ? group.price : 0;
+}
+
+function applyTargetPrice() {
+  const fields = lessonForm.elements;
+  if (!fields.lessonTarget.value) return;
+  const price = priceForTarget(fields.lessonTarget.value);
+  fields.lessonPrice.value = price || "";
+}
+
+lessonForm.elements.lessonTarget.addEventListener("change", () => {
+  applyTargetPrice();
+  renderAttendanceRows();
+});
+
+function openLessonForm(lesson = null, preset = {}) {
+  const hasTargets = students.some((s) => !s.isArchived) || groups.some((g) => !g.isArchived);
+  if (!lesson && !hasTargets) {
+    alert("Спочатку додай учня або групу на вкладці «Учні».");
+    return;
+  }
+
+  editingLesson = lesson;
+  const fields = lessonForm.elements;
+
+  lessonDialogTitle.textContent = lesson ? "Редагувати урок" : "Новий урок";
+  const targetValue = lesson
+    ? `${lesson.targetType === "student" ? "s" : "g"}:${lesson.targetId}`
+    : null;
+  fillTargetSelect(targetValue);
+  fillDurationSelect(lesson ? lesson.durationMin : 60);
+
+  fields.lessonDate.value = lesson ? lesson.date : preset.date;
+  fields.lessonStart.value = lesson ? lesson.startTime : preset.startTime;
+  fields.lessonStatus.value = lesson ? lesson.status : "planned";
+
+  if (lesson) {
+    fields.lessonPrice.value = lesson.price || "";
+  } else {
+    applyTargetPrice();
+  }
+
+  renderAttendanceRows();
+  updateAttendanceVisibility();
+
+  fields.lessonRepeat.value = "none";
+  fields.lessonUntil.value = "";
+  fields.applyFuture.checked = false;
+  repeatFields.hidden = Boolean(lesson);
+  repeatUntilField.hidden = true;
+
+  const inSeries = Boolean(lesson && lesson.seriesId);
+  applyFutureField.hidden = !inSeries;
+  lessonExtendButton.hidden = !inSeries;
+  lessonDeleteFutureButton.hidden = !inSeries;
+  lessonDeleteButton.hidden = !lesson;
+
+  lessonDialog.showModal();
+}
+
+lessonForm.elements.lessonRepeat.addEventListener("change", () => {
+  const fields = lessonForm.elements;
+  const repeating = fields.lessonRepeat.value !== "none";
+  repeatUntilField.hidden = !repeating;
+  if (repeating && !fields.lessonUntil.value && fields.lessonDate.value) {
+    fields.lessonUntil.value = toDateKey(addDays(parseDateKey(fields.lessonDate.value), 84));
+  }
+});
+
+function findOverlap(candidate) {
+  const start = timeToMinutes(candidate.startTime);
+  const end = start + candidate.durationMin;
+  return lessons.find((other) => {
+    if (other.id === candidate.id) return false;
+    if (other.status === "cancelled") return false;
+    if (other.date !== candidate.date) return false;
+    const otherStart = timeToMinutes(other.startTime);
+    const otherEnd = otherStart + other.durationMin;
+    return otherStart < end && start < otherEnd;
+  });
+}
+
+function buildAttendances(targetType, targetId, price, oldAttendances = []) {
+  const memberIds = targetType === "student"
+    ? [targetId]
+    : (groupsById.get(targetId) || { studentIds: [] }).studentIds;
+  const oldByStudent = new Map(oldAttendances.map((a) => [a.studentId, a]));
+
+  return memberIds.map((studentId) => {
+    const old = oldByStudent.get(studentId);
+    const custom = Boolean(old && old.customPrice);
+    return {
+      studentId,
+      result: old ? old.result : "attended",
+      price: custom ? old.price : price,
+      customPrice: custom,
+    };
+  });
+}
+
+// ----- result per student (shown when status is "done") -----
+
+function currentTarget() {
+  const [prefix, idText] = lessonForm.elements.lessonTarget.value.split(":");
+  return { type: prefix === "s" ? "student" : "group", id: Number(idText) };
+}
+
+function memberIdsForForm() {
+  const target = currentTarget();
+  const sameTarget = editingLesson &&
+    editingLesson.targetType === target.type &&
+    editingLesson.targetId === target.id &&
+    editingLesson.attendances.length > 0;
+
+  if (sameTarget) return editingLesson.attendances.map((a) => a.studentId);
+  if (target.type === "student") return [target.id];
+  return (groupsById.get(target.id) || { studentIds: [] }).studentIds;
+}
+
+function renderAttendanceRows() {
+  const lessonPrice = Number(lessonForm.elements.lessonPrice.value) || 0;
+  const oldByStudent = new Map(
+    (editingLesson ? editingLesson.attendances : []).map((a) => [a.studentId, a])
+  );
+
+  attendanceList.innerHTML = "";
+
+  memberIdsForForm().forEach((studentId) => {
+    const old = oldByStudent.get(studentId);
+    const student = studentsById.get(studentId);
+    const custom = Boolean(old && old.customPrice);
+
+    const row = el("div", "att-row");
+    row.dataset.studentId = studentId;
+    row.dataset.custom = custom ? "1" : "";
+
+    const select = document.createElement("select");
+    select.className = "att-result";
+    RESULT_OPTIONS.forEach(([value, label]) => select.append(new Option(label, value)));
+    select.value = old ? old.result : "attended";
+
+    const priceInput = document.createElement("input");
+    priceInput.type = "number";
+    priceInput.className = "att-price";
+    priceInput.min = "0";
+    priceInput.step = "1";
+    priceInput.inputMode = "numeric";
+    priceInput.placeholder = "Ціна, ₴";
+    priceInput.value = (custom ? old.price : lessonPrice) || "";
+    priceInput.addEventListener("input", () => {
+      const lessonNow = Number(lessonForm.elements.lessonPrice.value) || 0;
+      row.dataset.custom = Number(priceInput.value) !== lessonNow ? "1" : "";
+    });
+
+    const controls = el("div", "att-controls");
+    controls.append(select, priceInput);
+    row.append(el("div", "att-name", student ? student.name : "—"), controls);
+    attendanceList.append(row);
+  });
+
+  updateAttendanceTotal();
+}
+
+function readAttendanceRows() {
+  return Array.from(attendanceList.querySelectorAll(".att-row")).map((row) => ({
+    studentId: Number(row.dataset.studentId),
+    result: row.querySelector(".att-result").value,
+    price: Number(row.querySelector(".att-price").value) || 0,
+    customPrice: row.dataset.custom === "1",
+  }));
+}
+
+function updateAttendanceTotal() {
+  const total = readAttendanceRows().reduce(
+    (sum, item) => sum + (item.result === "excused" ? 0 : item.price), 0
+  );
+  document.getElementById("att-total").textContent = `Разом за урок: ${total} ₴`;
+}
+
+function updateAttendanceVisibility() {
+  attendanceSection.hidden = lessonForm.elements.lessonStatus.value !== "done";
+}
+
+lessonForm.elements.lessonStatus.addEventListener("change", updateAttendanceVisibility);
+attendanceList.addEventListener("input", updateAttendanceTotal);
+attendanceList.addEventListener("change", updateAttendanceTotal);
+
+lessonForm.elements.lessonPrice.addEventListener("input", () => {
+  const price = Number(lessonForm.elements.lessonPrice.value) || 0;
+  attendanceList.querySelectorAll(".att-row").forEach((row) => {
+    if (row.dataset.custom !== "1") {
+      row.querySelector(".att-price").value = price || "";
+    }
+  });
+  updateAttendanceTotal();
+});
+
+lessonForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = lessonForm.elements;
+
+  const [prefix, idText] = fields.lessonTarget.value.split(":");
+  const targetType = prefix === "s" ? "student" : "group";
+  const targetId = Number(idText);
+  const durationMin = Number(fields.lessonDuration.value);
+  const price = Number(fields.lessonPrice.value) || 0;
+  const startTime = fields.lessonStart.value;
+  const status = fields.lessonStatus.value;
+  const date = fields.lessonDate.value;
+
+  const startMinutes = timeToMinutes(startTime);
+  if (startMinutes < CAL_START_HOUR * 60 || startMinutes + durationMin > CAL_END_HOUR * 60) {
+    alert(`Урок має бути між ${CAL_START_HOUR}:00 і ${CAL_END_HOUR}:00, інакше його не буде видно в календарі.`);
+    return;
+  }
+
+  const base = {
+    targetType,
+    targetId,
+    date,
+    startTime,
+    durationMin,
+    status,
+    price,
+    attendances: status === "done"
+      ? readAttendanceRows()
+      : buildAttendances(
+          targetType, targetId, price, editingLesson ? editingLesson.attendances : []
+        ),
+  };
+
+  const repeatWeeks =
+    editingLesson || fields.lessonRepeat.value === "none" ? 0 : Number(fields.lessonRepeat.value);
+  const toSave = [];
+
+  if (repeatWeeks > 0) {
+    // new recurring series: one real lesson per date
+    const untilText = fields.lessonUntil.value;
+    const first = parseDateKey(date);
+    if (!untilText || parseDateKey(untilText) < first) {
+      alert("Вкажи дату «Повторювати до» не раніше дати уроку.");
+      return;
+    }
+    const until = parseDateKey(untilText);
+    const seriesId = newSeriesId();
+
+    for (let day = first; day <= until; day = addDays(day, repeatWeeks * 7)) {
+      toSave.push({
+        ...base,
+        date: toDateKey(day),
+        status: toSave.length === 0 ? status : "planned",
+        seriesId,
+        repeatWeeks,
+        attendances: toSave.length === 0
+          ? base.attendances.map((a) => ({ ...a }))
+          : buildAttendances(targetType, targetId, price),
+        createdAt: Date.now(),
+      });
+    }
+    if (toSave.length > 150) {
+      alert("Забагато уроків у серії (максимум 150). Вибери ближчу дату.");
+      return;
+    }
+  } else {
+    // a single lesson (new or edited)
+    toSave.push({
+      ...(editingLesson || {}),
+      ...base,
+      createdAt: editingLesson ? editingLesson.createdAt : Date.now(),
+    });
+
+    // optionally apply the change to all following lessons of the series
+    if (editingLesson && editingLesson.seriesId && fields.applyFuture.checked) {
+      const deltaDays = Math.round(
+        (parseDateKey(date) - parseDateKey(editingLesson.date)) / 86400000
+      );
+      lessons
+        .filter((other) =>
+          other.seriesId === editingLesson.seriesId &&
+          other.id !== editingLesson.id &&
+          other.date > editingLesson.date &&
+          other.status !== "done")
+        .forEach((other) => {
+          toSave.push({
+            ...other,
+            targetType,
+            targetId,
+            date: toDateKey(addDays(parseDateKey(other.date), deltaDays)),
+            startTime,
+            durationMin,
+            price,
+            attendances: buildAttendances(targetType, targetId, price, other.attendances),
+          });
+        });
+    }
+  }
+
+  const conflicts = toSave.filter(
+    (lesson) => lesson.status !== "cancelled" && findOverlap(lesson)
+  ).length;
+  if (conflicts > 0) {
+    const text = conflicts === 1
+      ? "Цей час перетинається з іншим уроком. Зберегти все одно?"
+      : `${conflicts} уроків перетинаються з іншими. Зберегти все одно?`;
+    if (!confirm(text)) return;
+  }
+
+  await dbPutMany("lessons", toSave);
+  lessonDialog.close();
+  weekStart = startOfWeek(parseDateKey(date));
+  await loadAll();
+});
+
+lessonDeleteButton.addEventListener("click", async () => {
+  if (!confirm("Видалити цей урок?")) return;
+  await dbDelete("lessons", editingLesson.id);
+  lessonDialog.close();
+  await loadAll();
+});
+
+lessonDeleteFutureButton.addEventListener("click", async () => {
+  const ids = lessons
+    .filter((other) =>
+      other.seriesId === editingLesson.seriesId && other.date >= editingLesson.date)
+    .map((other) => other.id);
+  if (!confirm(`Видалити цей і всі наступні уроки серії (${ids.length})?`)) return;
+  await dbDeleteMany("lessons", ids);
+  lessonDialog.close();
+  await loadAll();
+});
+
+lessonExtendButton.addEventListener("click", async () => {
+  const seriesLessons = lessons
+    .filter((other) => other.seriesId === editingLesson.seriesId)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const last = seriesLessons[seriesLessons.length - 1];
+  const { id, ...template } = last;
+  const stepDays = (last.repeatWeeks || 1) * 7;
+  const lastDay = parseDateKey(last.date);
+  const until = addDays(lastDay, 84);
+
+  const added = [];
+  for (let day = addDays(lastDay, stepDays); day <= until; day = addDays(day, stepDays)) {
+    added.push({
+      ...template,
+      date: toDateKey(day),
+      status: "planned",
+      attendances: last.attendances.map((a) => ({ ...a, result: "attended" })),
+      createdAt: Date.now(),
+    });
+  }
+
+  await dbPutMany("lessons", added);
+  lessonDialog.close();
+  alert(`Додано уроків: ${added.length}`);
+  await loadAll();
+});
+
+document.getElementById("lesson-cancel-btn").addEventListener("click", () => {
+  lessonDialog.close();
+});
+
+// ---------- Finance ----------
+
+const finMonthLabel = document.getElementById("fin-month");
+const finContent = document.getElementById("fin-content");
+const finModeButtons = document.querySelectorAll("#fin-mode .seg");
+
+let financeMonth = monthKeyOf(toDateKey(new Date()));
+let financeScope = "month"; // "month" or "total"
+
+function monthKeyOf(dateKey) {
+  return dateKey.slice(0, 7);
+}
+
+function addMonths(monthKey, count) {
+  const [year, month] = monthKey.split("-").map(Number);
+  const date = new Date(year, month - 1 + count, 1);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
+}
+
+function monthTitle(monthKey) {
+  const [year, month] = monthKey.split("-").map(Number);
+  return `${MONTHS[month - 1]} ${year}`;
+}
+
+function formatNumber(amount) {
+  return Math.round(amount).toLocaleString("uk-UA");
+}
+
+function formatMoney(amount) {
+  return `${formatNumber(amount)} ₴`;
+}
+
+function formatHours(minutes) {
+  return `${String(Number((minutes / 60).toFixed(1))).replace(".", ",")} год`;
+}
+
+function formatShortDate(dateKey) {
+  return `${dateKey.slice(8, 10)}.${dateKey.slice(5, 7)}`;
+}
+
+function lessonTotal(lesson) {
+  return lesson.attendances.reduce(
+    (sum, item) => sum + (item.result === "excused" ? 0 : item.price), 0
+  );
+}
+
+function computeFinance(monthKey, scope) {
+  const inScope = (key) => (scope === "month" ? key === monthKey : key <= monthKey);
+  const perStudent = new Map();
+  const getStudent = (id) => {
+    if (!perStudent.has(id)) perStudent.set(id, { earned: 0, paid: 0 });
+    return perStudent.get(id);
+  };
+  let earned = 0;
+  let expected = 0;
+  let paid = 0;
+
+  lessons.forEach((lesson) => {
+    if (lesson.status === "cancelled") return;
+    const lessonMonth = monthKeyOf(lesson.date);
+    lesson.attendances.forEach((item) => {
+      const amount = item.result === "excused" ? 0 : item.price;
+      if (lesson.status === "done" && inScope(lessonMonth)) {
+        earned += amount;
+        getStudent(item.studentId).earned += amount;
+      }
+      if (lesson.status === "planned" && lessonMonth === monthKey) {
+        expected += amount;
+      }
+    });
+  });
+
+  payments.forEach((payment) => {
+    if (inScope(payment.forMonth)) {
+      paid += payment.amount;
+      getStudent(payment.studentId).paid += payment.amount;
+    }
+  });
+
+  return { earned, expected, paid, debt: earned - paid, perStudent };
+}
+
+function computeStats(monthKey) {
+  const inMonth = (lesson) => monthKeyOf(lesson.date) === monthKey;
+  const done = lessons.filter((lesson) => lesson.status === "done" && inMonth(lesson));
+  const cancelled = lessons.filter((lesson) => lesson.status === "cancelled" && inMonth(lesson)).length;
+
+  let minutes = 0;
+  let missedPaid = 0;
+  let excused = 0;
+  let earned = 0;
+  const byWeek = new Map();
+
+  done.forEach((lesson) => {
+    minutes += lesson.durationMin;
+    lesson.attendances.forEach((item) => {
+      if (item.result === "missed_paid") missedPaid++;
+      if (item.result === "excused") excused++;
+    });
+    const total = lessonTotal(lesson);
+    earned += total;
+    const weekKey = toDateKey(startOfWeek(parseDateKey(lesson.date)));
+    byWeek.set(weekKey, (byWeek.get(weekKey) || 0) + total);
+  });
+
+  const [year, month] = monthKey.split("-").map(Number);
+  const lastDay = new Date(year, month, 0);
+  const weeks = [];
+  for (
+    let day = startOfWeek(new Date(year, month - 1, 1));
+    day <= lastDay;
+    day = addDays(day, 7)
+  ) {
+    const key = toDateKey(day);
+    weeks.push({ label: formatShortDate(key), amount: byWeek.get(key) || 0 });
+  }
+
+  return { doneCount: done.length, minutes, missedPaid, excused, cancelled, earned, weeks };
+}
+
+function renderFinance() {
+  finMonthLabel.textContent = monthTitle(financeMonth);
+  finContent.innerHTML = "";
+
+  const isTotal = financeScope === "total";
+  const data = computeFinance(financeMonth, financeScope);
+  const monthData = isTotal ? computeFinance(financeMonth, "month") : data;
+  const stats = computeStats(financeMonth);
+
+  // big card
+  const hero = el("div", "fin-hero");
+  hero.append(
+    el("div", "fin-label", isTotal ? "Зароблено всього" : "Зароблено за місяць"),
+    el("div", "fin-value", formatMoney(data.earned))
+  );
+  if (!isTotal) {
+    const prevEarned = computeFinance(addMonths(financeMonth, -1), "month").earned;
+    if (prevEarned > 0) {
+      const diff = Math.round(((data.earned - prevEarned) / prevEarned) * 100);
+      hero.append(el(
+        "div",
+        diff >= 0 ? "fin-delta" : "fin-delta down",
+        `${diff >= 0 ? "+" : ""}${diff}% до минулого місяця`
+      ));
+    }
+  }
+  finContent.append(hero);
+
+  // four small cards
+  const grid = el("div", "fin-grid");
+  const addCard = (label, value, extraClass = "") => {
+    const card = el("div", "fin-card");
+    card.append(el("div", "fin-label", label), el("div", `fin-value ${extraClass}`.trim(), value));
+    grid.append(card);
+  };
+  addCard("Очікується", formatMoney(data.expected));
+  addCard(isTotal ? "Отримано всього" : "Отримано", formatMoney(data.paid));
+  addCard(
+    data.debt < 0 ? "Переплата" : isTotal ? "Борг загалом" : "Борг",
+    formatMoney(Math.abs(data.debt)),
+    data.debt > 0 ? "debt" : ""
+  );
+  addCard("Прогноз місяця", formatMoney(monthData.earned + monthData.expected));
+  finContent.append(grid);
+
+  // per student
+  const studentsTitleRow = el("div", "fin-title-row");
+  studentsTitleRow.append(el("h3", "fin-title", isTotal ? "Баланс по учнях" : "По учнях"));
+  finContent.append(studentsTitleRow);
+
+  const studentRows = Array.from(data.perStudent.entries())
+    .map(([studentId, value]) => ({ studentId, ...value, debt: value.earned - value.paid }))
+    .filter((row) => row.earned !== 0 || row.paid !== 0)
+    .sort((a, b) => b.debt - a.debt);
+
+  const studentsBox = el("div", "list");
+  studentsBox.style.marginTop = "0";
+  if (studentRows.length === 0) {
+    studentsBox.append(el("p", "empty", "Поки немає даних за цей період"));
+  }
+  studentRows.forEach((row) => {
+    const student = studentsById.get(row.studentId);
+    const card = el("button", "student-card");
+    const info = el("div", "info");
+    info.append(
+      el("div", "name", student ? student.name : "—"),
+      el("div", "meta", `Зароблено ${formatNumber(row.earned)} · Оплачено ${formatMoney(row.paid)}`)
+    );
+
+    let rightClass = "fin-right ok";
+    let rightText = "Сплачено ✓";
+    if (row.debt > 0) {
+      rightClass = "fin-right debt";
+      rightText = `Борг ${formatMoney(row.debt)}`;
+    } else if (row.debt < 0) {
+      rightClass = "fin-right over";
+      rightText = `Переплата ${formatMoney(-row.debt)}`;
+    }
+
+    card.append(
+      el("div", "avatar", student ? student.name[0].toUpperCase() : "?"),
+      info,
+      el("div", rightClass, rightText)
+    );
+    card.addEventListener("click", () =>
+      openPaymentForm(null, {
+        studentId: row.studentId,
+        amount: row.debt > 0 ? row.debt : "",
+        month: financeMonth,
+      })
+    );
+    studentsBox.append(card);
+  });
+  finContent.append(studentsBox);
+
+  // payments of the month
+  const titleRow = el("div", "fin-title-row");
+  titleRow.append(el("h3", "fin-title", "Оплати за місяць"));
+  const addButton = el("button", "small-btn pink", "+ Оплата");
+  addButton.addEventListener("click", () => openPaymentForm(null, { month: financeMonth }));
+  titleRow.append(addButton);
+  finContent.append(titleRow);
+
+  const monthPayments = payments
+    .filter((payment) => payment.forMonth === financeMonth)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const paymentsBox = el("div", "list");
+  paymentsBox.style.marginTop = "0";
+  if (monthPayments.length === 0) {
+    paymentsBox.append(el("p", "empty", "Оплат за цей місяць ще немає"));
+  }
+  monthPayments.forEach((payment) => {
+    const student = studentsById.get(payment.studentId);
+    const card = el("button", "student-card");
+    const info = el("div", "info");
+    const meta = [formatShortDate(payment.date), payment.note].filter(Boolean).join(" · ");
+    info.append(el("div", "name", student ? student.name : "—"), el("div", "meta", meta));
+    card.append(info, el("div", "fin-right ok", `+${formatMoney(payment.amount)}`));
+    card.addEventListener("click", () => openPaymentForm(payment));
+    paymentsBox.append(card);
+  });
+  finContent.append(paymentsBox);
+
+  // statistics of the month
+  const statsTitleRow = el("div", "fin-title-row");
+  statsTitleRow.append(el("h3", "fin-title", `Статистика: ${monthTitle(financeMonth)}`));
+  finContent.append(statsTitleRow);
+
+  const maxWeek = Math.max(...stats.weeks.map((week) => week.amount), 0);
+  const bars = el("div", "fin-bars");
+  stats.weeks.forEach((week) => {
+    const bar = el("div", "fin-bar");
+    if (week.amount > 0) bar.append(el("span", "", Math.round(week.amount).toLocaleString("uk-UA")));
+    const fill = el("div", week.amount > 0 && week.amount === maxWeek ? "fin-bar-fill top" : "fin-bar-fill");
+    fill.style.height = `${week.amount > 0 ? Math.max(6, (week.amount / maxWeek) * 60) : 2}px`;
+    bar.append(fill, el("span", "", week.label));
+    bars.append(bar);
+  });
+  finContent.append(bars);
+
+  const statList = el("div", "stat-list");
+  const addStat = (label, value) => {
+    const row = el("div", "stat-row");
+    row.append(el("span", "", label), el("span", "", value));
+    statList.append(row);
+  };
+  addStat("Проведено уроків", String(stats.doneCount));
+  addStat("Годин", formatHours(stats.minutes));
+  addStat("Середній дохід з уроку", stats.doneCount ? formatMoney(stats.earned / stats.doneCount) : "—");
+  addStat("Не попередили (платно)", String(stats.missedPaid));
+  addStat("Попередили (безкоштовно)", String(stats.excused));
+  addStat("Скасовано уроків", String(stats.cancelled));
+  finContent.append(statList);
+}
+
+finModeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    financeScope = button.dataset.mode;
+    finModeButtons.forEach((other) => {
+      other.classList.toggle("active", other === button);
+    });
+    renderFinance();
+  });
+});
+
+document.getElementById("fin-prev").addEventListener("click", () => {
+  financeMonth = addMonths(financeMonth, -1);
+  renderFinance();
+});
+
+document.getElementById("fin-next").addEventListener("click", () => {
+  financeMonth = addMonths(financeMonth, 1);
+  renderFinance();
+});
+
+// ---------- Payment form ----------
+
+const paymentDialog = document.getElementById("payment-dialog");
+const paymentForm = document.getElementById("payment-form");
+const paymentDialogTitle = document.getElementById("payment-dialog-title");
+const paymentDeleteButton = document.getElementById("payment-delete-btn");
+
+let editingPayment = null;
+
+function openPaymentForm(payment = null, preset = {}) {
+  if (students.length === 0) {
+    alert("Спочатку додай учня на вкладці «Учні».");
+    return;
+  }
+
+  editingPayment = payment;
+  const fields = paymentForm.elements;
+  const selectedId = payment ? payment.studentId : preset.studentId;
+
+  fields.payStudent.innerHTML = "";
+  students
+    .filter((student) => !student.isArchived || student.id === selectedId)
+    .sort((a, b) => a.name.localeCompare(b.name, "uk"))
+    .forEach((student) => {
+      fields.payStudent.append(new Option(student.name, String(student.id)));
+    });
+  if (selectedId) fields.payStudent.value = String(selectedId);
+
+  paymentDialogTitle.textContent = payment ? "Редагувати оплату" : "Нова оплата";
+  fields.payAmount.value = payment ? payment.amount : (preset.amount || "");
+  fields.payDate.value = payment ? payment.date : toDateKey(new Date());
+  fields.payMonth.value = payment
+    ? payment.forMonth
+    : (preset.month || monthKeyOf(toDateKey(new Date())));
+  fields.payNote.value = payment ? payment.note : "";
+
+  paymentDeleteButton.hidden = !payment;
+  paymentDialog.showModal();
+}
+
+paymentForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const fields = paymentForm.elements;
+
+  const payment = {
+    ...(editingPayment || {}),
+    studentId: Number(fields.payStudent.value),
+    amount: Number(fields.payAmount.value) || 0,
+    date: fields.payDate.value,
+    forMonth: fields.payMonth.value,
+    note: fields.payNote.value.trim(),
+    createdAt: editingPayment ? editingPayment.createdAt : Date.now(),
+  };
+
+  await dbPut("payments", payment);
+  paymentDialog.close();
+  financeMonth = payment.forMonth;
+  await loadAll();
+});
+
+paymentDeleteButton.addEventListener("click", async () => {
+  if (!confirm("Видалити цю оплату?")) return;
+  await dbDelete("payments", editingPayment.id);
+  paymentDialog.close();
+  await loadAll();
+});
+
+document.getElementById("payment-cancel-btn").addEventListener("click", () => {
+  paymentDialog.close();
+});
+
+// ---------- Backup (export / import) ----------
+
+const BACKUP_KEY = "kotyk-last-backup";
+const STALE_DAYS = 7;
+const backupStatus = document.getElementById("backup-status");
+const dataSummary = document.getElementById("data-summary");
+const importInput = document.getElementById("import-file");
+const moreTab = document.querySelector('.tab[data-screen="more"]');
+
+function getLastBackup() {
+  try {
+    return localStorage.getItem(BACKUP_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setLastBackup() {
+  try {
+    localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+  } catch {
+    // storage unavailable: the reminder will simply stay on
+  }
+}
+
+function formatFullDate(isoText) {
+  const [year, month, day] = isoText.slice(0, 10).split("-");
+  return `${day}.${month}.${year}`;
+}
+
+function renderMore() {
+  const hasData = students.length + groups.length + lessons.length + payments.length > 0;
+  const last = getLastBackup();
+  const ageDays = last ? (Date.now() - new Date(last).getTime()) / 86400000 : Infinity;
+  const stale = ageDays > STALE_DAYS;
+
+  if (!last) {
+    backupStatus.textContent = "Копії ще не було";
+  } else if (stale) {
+    backupStatus.textContent = `Остання копія: ${formatFullDate(last)} (понад тиждень тому)`;
+  } else {
+    backupStatus.textContent = `Остання копія: ${formatFullDate(last)}`;
+  }
+  backupStatus.classList.toggle("warn", hasData && stale);
+  moreTab.classList.toggle("alert", hasData && stale);
+
+  dataSummary.textContent =
+    `У застосунку: учнів ${students.length} · груп ${groups.length} · ` +
+    `уроків ${lessons.length} · оплат ${payments.length}`;
+}
+
+async function exportBackup() {
+  const backup = await dbExportAll();
+  const json = JSON.stringify(backup, null, 2);
+  const fileName = `kotyk-lessons-backup-${toDateKey(new Date())}.json`;
+  const file = new File([json], fileName, { type: "application/json" });
+  const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+  if (isTouchDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Kotyk Lessons: резервна копія" });
+      setLastBackup();
+      renderMore();
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return; // the user closed the share sheet
+    }
+  }
+
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  setLastBackup();
+  renderMore();
+}
+
+async function importBackup(file) {
+  let backup;
+  try {
+    backup = JSON.parse(await file.text());
+  } catch {
+    alert("Не вдалося прочитати файл. Це точно резервна копія Kotyk Lessons?");
+    return;
+  }
+
+  const valid = backup &&
+    backup.app === "kotyk-lessons" &&
+    backup.data &&
+    ALL_STORES.every((name) =>
+      Array.isArray(backup.data[name]) &&
+      backup.data[name].every((item) => item && typeof item === "object" && typeof item.id === "number")
+    );
+  if (!valid) {
+    alert("Цей файл не схожий на резервну копію Kotyk Lessons. Дані не змінено.");
+    return;
+  }
+
+  const data = backup.data;
+  const when = backup.exportedAt ? ` від ${formatFullDate(backup.exportedAt)}` : "";
+  const ok = confirm(
+    `Відновити дані з копії${when}?\n\n` +
+    `У файлі: учнів ${data.students.length}, груп ${data.groups.length}, ` +
+    `уроків ${data.lessons.length}, оплат ${data.payments.length}.\n\n` +
+    `Поточні дані в застосунку буде ЗАМІНЕНО.`
+  );
+  if (!ok) return;
+
+  await dbReplaceAll(data);
+  await loadAll();
+  alert("Дані відновлено ✓");
+}
+
+document.getElementById("export-btn").addEventListener("click", exportBackup);
+document.getElementById("import-btn").addEventListener("click", () => importInput.click());
+importInput.addEventListener("change", async () => {
+  const file = importInput.files[0];
+  if (file) await importBackup(file);
+  importInput.value = "";
+});
+
+// ---------- Start ----------
+
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist();
+}
+
+loadAll();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+      // offline mode is optional: the app still works without it
+    });
+  });
+}
