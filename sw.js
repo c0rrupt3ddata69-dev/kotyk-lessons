@@ -2,7 +2,7 @@
 // Same-origin files: network first (so updates arrive), cache as a fallback.
 // Google Fonts: cache first (downloaded once, then works offline).
 
-const CACHE = "kotyk-lessons-v1";
+const CACHE = "kotyk-lessons-v2";
 const ASSETS = [
   "./",
   "index.html",

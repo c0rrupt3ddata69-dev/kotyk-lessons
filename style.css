@@ -581,3 +581,125 @@ html { color-scheme: dark; }
 }
 .place-bar .segmented { margin-top: 0; padding: 3px; }
 .place-bar .seg { padding: 7px 9px; font-size: 12px; }
+
+/* ---------- Header "more" button ---------- */
+
+.top .icon-btn { margin-left: auto; }
+.icon-btn { position: relative; }
+.icon-btn.active { color: var(--pink); border-color: var(--pink); }
+.icon-btn.alert::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pink);
+  border: 2px solid var(--bg);
+}
+
+/* ---------- Lessons list ---------- */
+
+.list-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.list-controls .field { margin: 0; }
+.list-controls .segmented { margin-top: 0; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; }
+.month-label { font-size: 15px; color: var(--text); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  border-radius: 14px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.chip.active { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+.statement { margin-top: 14px; }
+.st-card {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.st-title { font-size: 20px; color: var(--pink-soft); }
+.st-sub { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-top: 12px; }
+.st-grid .fin-value { font-size: 18px; }
+
+.st-section { margin: 16px 0 4px; font-size: 14px; color: var(--muted); }
+
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.date-chip { width: 46px; flex-shrink: 0; text-align: center; line-height: 1.2; }
+.date-chip .d { font-size: 18px; }
+.date-chip .w { font-size: 11px; color: var(--muted); }
+.lesson-row .info { flex: 1; min-width: 0; }
+.lesson-row .name { font-size: 15px; }
+.lesson-row .meta { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.row-right { text-align: right; white-space: nowrap; font-size: 15px; }
+.row-tag { margin-top: 2px; font-size: 11px; }
+.tag-warn { color: var(--pink); }
+.tag-free { color: #c9a7ff; }
+.tag-muted { color: var(--muted); }
+
+.pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 14px;
+}
+.pay-row .meta { font-size: 12px; color: var(--muted); }
+.pay-row .amount { color: #7ddc9a; white-space: nowrap; }
+
+/* ---------- Screenshot mode ---------- */
+
+.shot-hint {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: rgba(26, 26, 30, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  animation: hint-fade 3.5s forwards;
+}
+@keyframes hint-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+body.shot-mode .shot-hint { display: block; }
+body.shot-mode .tabbar,
+body.shot-mode .quick,
+body.shot-mode .list-controls,
+body.shot-mode #screen-lessons .screen-head,
+body.shot-mode #more-btn { display: none !important; }
+body.shot-mode .app { padding-bottom: 24px; }

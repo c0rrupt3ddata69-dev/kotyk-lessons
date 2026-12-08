@@ -24,8 +24,15 @@ const tabs = document.querySelectorAll(".tab");
 const screens = document.querySelectorAll(".screen");
 const fab = document.getElementById("fab");
 const quickMenu = document.getElementById("quick-menu");
+const moreButton = document.getElementById("more-btn");
+
+moreButton.addEventListener("click", () => {
+  showScreen("more");
+  quickMenu.classList.remove("open");
+});
 
 function showScreen(name) {
+  moreButton.classList.toggle("active", name === "more");
   screens.forEach((screen) => {
     screen.classList.toggle("active", screen.id === `screen-${name}`);
   });
@@ -161,6 +168,7 @@ async function loadAll() {
   renderList();
   renderCalendar();
   renderFinance();
+  renderLessonsList();
   renderMore();
 }
 
@@ -1521,7 +1529,6 @@ const STALE_DAYS = 7;
 const backupStatus = document.getElementById("backup-status");
 const dataSummary = document.getElementById("data-summary");
 const importInput = document.getElementById("import-file");
-const moreTab = document.querySelector('.tab[data-screen="more"]');
 
 function getLastBackup() {
   try {
@@ -1558,7 +1565,7 @@ function renderMore() {
     backupStatus.textContent = `Остання копія: ${formatFullDate(last)}`;
   }
   backupStatus.classList.toggle("warn", hasData && stale);
-  moreTab.classList.toggle("alert", hasData && stale);
+  moreButton.classList.toggle("alert", hasData && stale);
 
   dataSummary.textContent =
     `У застосунку: учнів ${students.length} · груп ${groups.length} · ` +
@@ -1638,6 +1645,248 @@ importInput.addEventListener("change", async () => {
   const file = importInput.files[0];
   if (file) await importBackup(file);
   importInput.value = "";
+});
+
+// ---------- Lessons list (statement) ----------
+
+const listStudentSelect = document.getElementById("list-student");
+const listScopeButtons = document.querySelectorAll("#list-scope .seg");
+const listMonthNav = document.getElementById("list-month-nav");
+const listMonthLabel = document.getElementById("list-month-label");
+const listChips = document.querySelectorAll("#list-statuses .chip");
+const listSortButton = document.getElementById("list-sort");
+const statementBox = document.getElementById("statement");
+
+let listStudent = "all";     // "all" or a student id (as text)
+let listScope = "month";     // "month" or "all"
+let listMonth = monthKeyOf(toDateKey(new Date()));
+let listStatuses = new Set(["done"]);
+let listDescending = false;
+let shotMode = false;
+
+function fillListStudentSelect() {
+  listStudentSelect.innerHTML = "";
+  listStudentSelect.append(new Option("Усі учні", "all"));
+  [...students]
+    .sort((a, b) =>
+      Number(a.isArchived) - Number(b.isArchived) || a.name.localeCompare(b.name, "uk"))
+    .forEach((student) => {
+      const label = student.isArchived ? `${student.name} (архів)` : student.name;
+      listStudentSelect.append(new Option(label, String(student.id)));
+    });
+  const exists = students.some((student) => String(student.id) === listStudent);
+  listStudentSelect.value = exists ? listStudent : "all";
+  listStudent = listStudentSelect.value;
+}
+
+function buildLessonRow(lesson, studentId) {
+  const row = el("button", "lesson-row");
+  const day = parseDateKey(lesson.date);
+  const weekday = DAY_NAMES[(day.getDay() + 6) % 7];
+
+  const dateChip = el("div", "date-chip");
+  dateChip.append(
+    el("div", "d", String(day.getDate())),
+    el("div", "w", listScope === "all" ? `${weekday} ${MONTHS_SHORT[day.getMonth()]}` : weekday)
+  );
+
+  const isGroup = lesson.targetType === "group";
+  const target = (isGroup ? groupsById : studentsById).get(lesson.targetId);
+  const targetName = target ? target.name : "—";
+  const title = studentId !== null
+    ? (isGroup ? `Група: ${targetName}` : "Індивідуальний урок")
+    : targetName;
+  const endTime = minutesToTime(timeToMinutes(lesson.startTime) + lesson.durationMin);
+  const meta = `${lesson.startTime}–${endTime}` +
+    (studentId === null && isGroup ? ` · ${pluralStudents(lesson.attendances.length)}` : "");
+
+  const info = el("div", "info");
+  info.append(el("div", "name", title), el("div", "meta", meta));
+
+  const attendance = studentId === null
+    ? null
+    : lesson.attendances.find((item) => item.studentId === studentId);
+  let amountText = "—";
+  let tagText = "";
+  let tagClass = "tag-muted";
+
+  if (lesson.status === "cancelled") {
+    tagText = "Скасовано";
+  } else {
+    const amount = attendance
+      ? (attendance.result === "excused" ? 0 : attendance.price)
+      : lessonTotal(lesson);
+    amountText = formatMoney(amount);
+    if (lesson.status === "planned") {
+      tagText = "Заплановано";
+    } else if (attendance && attendance.result === "missed_paid") {
+      tagText = "Не попередив";
+      tagClass = "tag-warn";
+    } else if (attendance && attendance.result === "excused") {
+      tagText = "Попередив";
+      tagClass = "tag-free";
+    }
+  }
+
+  const right = el("div", "row-right");
+  right.append(el("div", "", amountText));
+  if (tagText) right.append(el("div", `row-tag ${tagClass}`, tagText));
+
+  row.append(dateChip, info, right);
+  row.addEventListener("click", () => openLessonForm(lesson));
+  return row;
+}
+
+function renderLessonsList() {
+  fillListStudentSelect();
+  listMonthNav.hidden = listScope !== "month";
+  listMonthLabel.textContent = monthTitle(listMonth);
+  listScopeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.mode === listScope);
+  });
+  listChips.forEach((chip) => {
+    chip.classList.toggle("active", listStatuses.has(chip.dataset.status));
+  });
+  listSortButton.textContent = listDescending ? "Спочатку нові" : "Спочатку старі";
+
+  const studentId = listStudent === "all" ? null : Number(listStudent);
+  const student = studentId === null ? null : studentsById.get(studentId);
+  const inPeriod = (dateKey) => listScope === "all" || monthKeyOf(dateKey) === listMonth;
+  const involves = (lesson) =>
+    studentId === null || lesson.attendances.some((item) => item.studentId === studentId);
+
+  // summary numbers (always based on conducted lessons and payments)
+  const data = listScope === "month"
+    ? computeFinance(listMonth, "month")
+    : computeFinance("9999-12", "total");
+  const totals = studentId === null
+    ? { earned: data.earned, paid: data.paid }
+    : (data.perStudent.get(studentId) || { earned: 0, paid: 0 });
+  const debt = totals.earned - totals.paid;
+  const paidLessons = lessons.filter((lesson) => {
+    if (lesson.status !== "done" || !inPeriod(lesson.date) || !involves(lesson)) return false;
+    if (studentId === null) return true;
+    const item = lesson.attendances.find((entry) => entry.studentId === studentId);
+    return item.result !== "excused";
+  }).length;
+
+  statementBox.innerHTML = "";
+
+  const card = el("div", "st-card");
+  card.append(
+    el("div", "st-title", student ? student.name : "Усі учні"),
+    el("div", "st-sub", listScope === "month" ? monthTitle(listMonth) : "За весь час")
+  );
+  const grid = el("div", "st-grid");
+  const addCell = (label, value, extraClass = "") => {
+    const cell = el("div");
+    cell.append(el("div", "fin-label", label), el("div", `fin-value ${extraClass}`.trim(), value));
+    grid.append(cell);
+  };
+  addCell("Уроків", String(paidLessons));
+  addCell("Нараховано", formatMoney(totals.earned));
+  addCell("Оплачено", formatMoney(totals.paid));
+  addCell(debt < 0 ? "Переплата" : "Борг", formatMoney(Math.abs(debt)), debt > 0 ? "debt" : "");
+  card.append(grid);
+  statementBox.append(card);
+
+  // lessons
+  const shown = lessons
+    .filter((lesson) => listStatuses.has(lesson.status) && inPeriod(lesson.date) && involves(lesson))
+    .sort((a, b) => {
+      const order = `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
+      return listDescending ? -order : order;
+    });
+
+  statementBox.append(el("div", "st-section", "Уроки"));
+  if (shown.length === 0) {
+    statementBox.append(el("p", "empty", "Уроків за цими фільтрами немає"));
+  }
+  shown.forEach((lesson) => statementBox.append(buildLessonRow(lesson, studentId)));
+
+  // payments of the selected student
+  if (studentId !== null) {
+    const studentPayments = payments
+      .filter((payment) =>
+        payment.studentId === studentId &&
+        (listScope === "all" || payment.forMonth === listMonth))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (studentPayments.length > 0) {
+      statementBox.append(el("div", "st-section", "Оплати"));
+      studentPayments.forEach((payment) => {
+        const row = el("div", "pay-row");
+        const left = el("div");
+        left.append(
+          el("div", "", formatShortDate(payment.date)),
+          el("div", "meta", payment.note || monthTitle(payment.forMonth))
+        );
+        row.append(left, el("div", "amount", `+${formatMoney(payment.amount)}`));
+        statementBox.append(row);
+      });
+    }
+  }
+}
+
+listStudentSelect.addEventListener("change", () => {
+  listStudent = listStudentSelect.value;
+  renderLessonsList();
+});
+
+listScopeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    listScope = button.dataset.mode;
+    renderLessonsList();
+  });
+});
+
+document.getElementById("list-prev").addEventListener("click", () => {
+  listMonth = addMonths(listMonth, -1);
+  renderLessonsList();
+});
+
+document.getElementById("list-next").addEventListener("click", () => {
+  listMonth = addMonths(listMonth, 1);
+  renderLessonsList();
+});
+
+listChips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const status = chip.dataset.status;
+    if (listStatuses.has(status)) {
+      if (listStatuses.size > 1) listStatuses.delete(status);
+    } else {
+      listStatuses.add(status);
+    }
+    renderLessonsList();
+  });
+});
+
+listSortButton.addEventListener("click", () => {
+  listDescending = !listDescending;
+  renderLessonsList();
+});
+
+// screenshot mode: hide menus and filters, tap anywhere to leave
+function enterShotMode() {
+  shotMode = true;
+  document.body.classList.add("shot-mode");
+  window.scrollTo(0, 0);
+}
+
+function exitShotMode() {
+  shotMode = false;
+  document.body.classList.remove("shot-mode");
+}
+
+document.getElementById("list-shot").addEventListener("click", enterShotMode);
+document.addEventListener("click", (event) => {
+  if (!shotMode) return;
+  event.preventDefault();
+  event.stopPropagation();
+  exitShotMode();
+}, true);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && shotMode) exitShotMode();
 });
 
 // ---------- Start ----------

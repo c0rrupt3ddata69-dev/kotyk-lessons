@@ -37,6 +37,9 @@
     <header class="top">
       <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
       <h1>Kotyk Lessons</h1>
+      <button class="icon-btn" id="more-btn" aria-label="Копія та налаштування">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+      </button>
     </header>
 
     <main>
@@ -67,6 +70,40 @@
           </button>
         </div>
         <div class="cal" id="cal"></div>
+      </section>
+
+      <section class="screen" id="screen-lessons">
+        <div class="screen-head">
+          <h2>Уроки</h2>
+          <div class="head-actions">
+            <button class="small-btn" id="list-sort">Спочатку старі</button>
+            <button class="small-btn pink" id="list-shot">Для скріншота</button>
+          </div>
+        </div>
+        <div class="list-controls" id="list-controls">
+          <label class="field">Учень
+            <select id="list-student"></select>
+          </label>
+          <div class="segmented" id="list-scope">
+            <button class="seg active" data-mode="month">Місяць</button>
+            <button class="seg" data-mode="all">Весь час</button>
+          </div>
+          <div class="month-nav" id="list-month-nav">
+            <button class="icon-btn" id="list-prev" aria-label="Попередній місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="month-label" id="list-month-label"></span>
+            <button class="icon-btn" id="list-next" aria-label="Наступний місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="chips" id="list-statuses">
+            <button class="chip active" data-status="done">Проведені</button>
+            <button class="chip" data-status="planned">Заплановані</button>
+            <button class="chip" data-status="cancelled">Скасовані</button>
+          </div>
+        </div>
+        <div class="statement" id="statement"></div>
       </section>
 
       <section class="screen" id="screen-students">
@@ -131,24 +168,26 @@
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Календар
       </button>
+      <button class="tab" data-screen="lessons">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Уроки
+      </button>
+      <div class="fab-slot"></div>
       <button class="tab" data-screen="students">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.2.6 3.5 2.4 3.5 5.8"/></svg>
         Учні
       </button>
-      <div class="fab-slot"></div>
       <button class="tab" data-screen="finance">
         <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>
         Фінанси
-      </button>
-      <button class="tab" data-screen="more">
-        <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
-        Ще
       </button>
       <button class="fab" id="fab" aria-label="Швидкі дії">
         <svg aria-hidden="true"><use href="#cat"/></svg>
       </button>
     </nav>
   </div>
+
+  <div class="shot-hint" id="shot-hint">Торкнись екрана, щоб вийти</div>
 
   <dialog id="payment-dialog">
     <form id="payment-form">
