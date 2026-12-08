@@ -136,10 +136,6 @@
             </button>
           </div>
         </div>
-        <div class="segmented" id="fin-mode">
-          <button class="seg active" data-mode="month">За місяць</button>
-          <button class="seg" data-mode="total">Накопичувально</button>
-        </div>
         <div id="fin-content"></div>
       </section>
 
@@ -191,7 +187,7 @@
 
   <dialog id="payment-dialog">
     <form id="payment-form">
-      <h3 id="payment-dialog-title">Нова оплата</h3>
+      <h3 id="payment-dialog-title" tabindex="-1" autofocus>Нова оплата</h3>
 
       <label class="field">Учень
         <select name="payStudent"></select>
@@ -221,7 +217,7 @@
 
   <dialog id="lesson-dialog">
     <form id="lesson-form">
-      <h3 id="lesson-dialog-title">Новий урок</h3>
+      <h3 id="lesson-dialog-title" tabindex="-1" autofocus>Новий урок</h3>
 
       <label class="field">Хто
         <select name="lessonTarget"></select>
@@ -283,7 +279,7 @@
 
   <dialog id="student-dialog">
     <form id="student-form">
-      <h3 id="dialog-title">Новий учень</h3>
+      <h3 id="dialog-title" tabindex="-1" autofocus>Новий учень</h3>
 
       <label class="field">Ім'я
         <input name="fullName" required autocomplete="off">
@@ -322,7 +318,7 @@
 
   <dialog id="group-dialog">
     <form id="group-form">
-      <h3 id="group-dialog-title">Нова група</h3>
+      <h3 id="group-dialog-title" tabindex="-1" autofocus>Нова група</h3>
 
       <label class="field">Назва
         <input name="groupName" required autocomplete="off">

@@ -1159,10 +1159,8 @@ document.getElementById("lesson-cancel-btn").addEventListener("click", () => {
 
 const finMonthLabel = document.getElementById("fin-month");
 const finContent = document.getElementById("fin-content");
-const finModeButtons = document.querySelectorAll("#fin-mode .seg");
 
 let financeMonth = monthKeyOf(toDateKey(new Date()));
-let financeScope = "month"; // "month" or "total"
 
 function monthKeyOf(dateKey) {
   return dateKey.slice(0, 7);
@@ -1237,138 +1235,115 @@ function computeFinance(monthKey, scope) {
   return { earned, expected, paid, debt: earned - paid, perStudent };
 }
 
-function computeStats(monthKey) {
-  const inMonth = (lesson) => monthKeyOf(lesson.date) === monthKey;
-  const done = lessons.filter((lesson) => lesson.status === "done" && inMonth(lesson));
-  const cancelled = lessons.filter((lesson) => lesson.status === "cancelled" && inMonth(lesson)).length;
+let showAllStudents = false;
 
-  let minutes = 0;
-  let missedPaid = 0;
-  let excused = 0;
-  let earned = 0;
-  const byWeek = new Map();
+function buildFinanceStudentRow(row) {
+  const student = studentsById.get(row.studentId);
+  const card = el("button", "student-card");
+  const info = el("div", "info");
+  info.append(
+    el("div", "name", student ? student.name : "—"),
+    el("div", "meta", `Зароблено ${formatNumber(row.earned)} · Оплачено ${formatMoney(row.paid)}`)
+  );
 
-  done.forEach((lesson) => {
-    minutes += lesson.durationMin;
-    lesson.attendances.forEach((item) => {
-      if (item.result === "missed_paid") missedPaid++;
-      if (item.result === "excused") excused++;
-    });
-    const total = lessonTotal(lesson);
-    earned += total;
-    const weekKey = toDateKey(startOfWeek(parseDateKey(lesson.date)));
-    byWeek.set(weekKey, (byWeek.get(weekKey) || 0) + total);
-  });
-
-  const [year, month] = monthKey.split("-").map(Number);
-  const lastDay = new Date(year, month, 0);
-  const weeks = [];
-  for (
-    let day = startOfWeek(new Date(year, month - 1, 1));
-    day <= lastDay;
-    day = addDays(day, 7)
-  ) {
-    const key = toDateKey(day);
-    weeks.push({ label: formatShortDate(key), amount: byWeek.get(key) || 0 });
+  let rightClass = "fin-right ok";
+  let rightText = "Сплачено ✓";
+  if (row.debt > 0) {
+    rightClass = "fin-right debt";
+    rightText = `Борг ${formatMoney(row.debt)}`;
+  } else if (row.debt < 0) {
+    rightClass = "fin-right over";
+    rightText = `Переплата ${formatMoney(-row.debt)}`;
   }
 
-  return { doneCount: done.length, minutes, missedPaid, excused, cancelled, earned, weeks };
+  card.append(
+    el("div", "avatar", student ? student.name[0].toUpperCase() : "?"),
+    info,
+    el("div", rightClass, rightText)
+  );
+  card.addEventListener("click", () =>
+    openPaymentForm(null, {
+      studentId: row.studentId,
+      amount: row.debt > 0 ? row.debt : "",
+      month: financeMonth,
+    })
+  );
+  return card;
 }
 
 function renderFinance() {
   finMonthLabel.textContent = monthTitle(financeMonth);
   finContent.innerHTML = "";
 
-  const isTotal = financeScope === "total";
-  const data = computeFinance(financeMonth, financeScope);
-  const monthData = isTotal ? computeFinance(financeMonth, "month") : data;
-  const stats = computeStats(financeMonth);
+  const data = computeFinance(financeMonth, "month");
 
-  // big card
+  // big number
   const hero = el("div", "fin-hero");
   hero.append(
-    el("div", "fin-label", isTotal ? "Зароблено всього" : "Зароблено за місяць"),
+    el("div", "fin-label", "Зароблено за місяць"),
     el("div", "fin-value", formatMoney(data.earned))
   );
-  if (!isTotal) {
-    const prevEarned = computeFinance(addMonths(financeMonth, -1), "month").earned;
-    if (prevEarned > 0) {
-      const diff = Math.round(((data.earned - prevEarned) / prevEarned) * 100);
-      hero.append(el(
-        "div",
-        diff >= 0 ? "fin-delta" : "fin-delta down",
-        `${diff >= 0 ? "+" : ""}${diff}% до минулого місяця`
-      ));
-    }
+  const prevEarned = computeFinance(addMonths(financeMonth, -1), "month").earned;
+  if (prevEarned > 0) {
+    const diff = Math.round(((data.earned - prevEarned) / prevEarned) * 100);
+    hero.append(el(
+      "div",
+      diff >= 0 ? "fin-delta" : "fin-delta down",
+      `${diff >= 0 ? "+" : ""}${diff}% до минулого місяця`
+    ));
   }
   finContent.append(hero);
 
-  // four small cards
+  // received and debt
   const grid = el("div", "fin-grid");
   const addCard = (label, value, extraClass = "") => {
     const card = el("div", "fin-card");
     card.append(el("div", "fin-label", label), el("div", `fin-value ${extraClass}`.trim(), value));
     grid.append(card);
   };
-  addCard("Очікується", formatMoney(data.expected));
-  addCard(isTotal ? "Отримано всього" : "Отримано", formatMoney(data.paid));
+  addCard("Отримано", formatMoney(data.paid));
   addCard(
-    data.debt < 0 ? "Переплата" : isTotal ? "Борг загалом" : "Борг",
+    data.debt < 0 ? "Переплата" : "Борг",
     formatMoney(Math.abs(data.debt)),
     data.debt > 0 ? "debt" : ""
   );
-  addCard("Прогноз місяця", formatMoney(monthData.earned + monthData.expected));
   finContent.append(grid);
 
-  // per student
-  const studentsTitleRow = el("div", "fin-title-row");
-  studentsTitleRow.append(el("h3", "fin-title", isTotal ? "Баланс по учнях" : "По учнях"));
-  finContent.append(studentsTitleRow);
-
-  const studentRows = Array.from(data.perStudent.entries())
+  // who owes
+  const allRows = Array.from(data.perStudent.entries())
     .map(([studentId, value]) => ({ studentId, ...value, debt: value.earned - value.paid }))
     .filter((row) => row.earned !== 0 || row.paid !== 0)
     .sort((a, b) => b.debt - a.debt);
+  const debtors = allRows.filter((row) => row.debt > 0);
+  const others = allRows.filter((row) => row.debt <= 0);
+  const visibleRows = showAllStudents ? allRows : debtors;
+
+  const studentsTitleRow = el("div", "fin-title-row");
+  studentsTitleRow.append(el("h3", "fin-title", showAllStudents ? "По учнях" : "Хто винен"));
+  finContent.append(studentsTitleRow);
 
   const studentsBox = el("div", "list");
   studentsBox.style.marginTop = "0";
-  if (studentRows.length === 0) {
-    studentsBox.append(el("p", "empty", "Поки немає даних за цей період"));
-  }
-  studentRows.forEach((row) => {
-    const student = studentsById.get(row.studentId);
-    const card = el("button", "student-card");
-    const info = el("div", "info");
-    info.append(
-      el("div", "name", student ? student.name : "—"),
-      el("div", "meta", `Зароблено ${formatNumber(row.earned)} · Оплачено ${formatMoney(row.paid)}`)
-    );
-
-    let rightClass = "fin-right ok";
-    let rightText = "Сплачено ✓";
-    if (row.debt > 0) {
-      rightClass = "fin-right debt";
-      rightText = `Борг ${formatMoney(row.debt)}`;
-    } else if (row.debt < 0) {
-      rightClass = "fin-right over";
-      rightText = `Переплата ${formatMoney(-row.debt)}`;
-    }
-
-    card.append(
-      el("div", "avatar", student ? student.name[0].toUpperCase() : "?"),
-      info,
-      el("div", rightClass, rightText)
-    );
-    card.addEventListener("click", () =>
-      openPaymentForm(null, {
-        studentId: row.studentId,
-        amount: row.debt > 0 ? row.debt : "",
-        month: financeMonth,
-      })
-    );
-    studentsBox.append(card);
-  });
+  visibleRows.forEach((row) => studentsBox.append(buildFinanceStudentRow(row)));
   finContent.append(studentsBox);
+
+  if (allRows.length === 0) {
+    finContent.append(el("p", "empty", "Поки немає даних за цей місяць"));
+  } else if (!showAllStudents) {
+    if (debtors.length === 0) {
+      finContent.append(el("div", "fin-ok", "Усі сплатили ✓"));
+    } else if (others.length > 0) {
+      finContent.append(el("div", "fin-ok", "Решта сплатили ✓"));
+    }
+  }
+  if (others.length > 0) {
+    const toggle = el("button", "link-btn", showAllStudents ? "Показати лише боржників" : "Показати всіх учнів");
+    toggle.addEventListener("click", () => {
+      showAllStudents = !showAllStudents;
+      renderFinance();
+    });
+    finContent.append(toggle);
+  }
 
   // payments of the month
   const titleRow = el("div", "fin-title-row");
@@ -1398,48 +1373,7 @@ function renderFinance() {
     paymentsBox.append(card);
   });
   finContent.append(paymentsBox);
-
-  // statistics of the month
-  const statsTitleRow = el("div", "fin-title-row");
-  statsTitleRow.append(el("h3", "fin-title", `Статистика: ${monthTitle(financeMonth)}`));
-  finContent.append(statsTitleRow);
-
-  const maxWeek = Math.max(...stats.weeks.map((week) => week.amount), 0);
-  const bars = el("div", "fin-bars");
-  stats.weeks.forEach((week) => {
-    const bar = el("div", "fin-bar");
-    if (week.amount > 0) bar.append(el("span", "", Math.round(week.amount).toLocaleString("uk-UA")));
-    const fill = el("div", week.amount > 0 && week.amount === maxWeek ? "fin-bar-fill top" : "fin-bar-fill");
-    fill.style.height = `${week.amount > 0 ? Math.max(6, (week.amount / maxWeek) * 60) : 2}px`;
-    bar.append(fill, el("span", "", week.label));
-    bars.append(bar);
-  });
-  finContent.append(bars);
-
-  const statList = el("div", "stat-list");
-  const addStat = (label, value) => {
-    const row = el("div", "stat-row");
-    row.append(el("span", "", label), el("span", "", value));
-    statList.append(row);
-  };
-  addStat("Проведено уроків", String(stats.doneCount));
-  addStat("Годин", formatHours(stats.minutes));
-  addStat("Середній дохід з уроку", stats.doneCount ? formatMoney(stats.earned / stats.doneCount) : "—");
-  addStat("Не попередили (платно)", String(stats.missedPaid));
-  addStat("Попередили (безкоштовно)", String(stats.excused));
-  addStat("Скасовано уроків", String(stats.cancelled));
-  finContent.append(statList);
 }
-
-finModeButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    financeScope = button.dataset.mode;
-    finModeButtons.forEach((other) => {
-      other.classList.toggle("active", other === button);
-    });
-    renderFinance();
-  });
-});
 
 document.getElementById("fin-prev").addEventListener("click", () => {
   financeMonth = addMonths(financeMonth, -1);

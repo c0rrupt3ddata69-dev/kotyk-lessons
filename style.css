@@ -703,3 +703,19 @@ body.shot-mode .list-controls,
 body.shot-mode #screen-lessons .screen-head,
 body.shot-mode #more-btn { display: none !important; }
 body.shot-mode .app { padding-bottom: 24px; }
+
+/* ---------- Simplified finance / dialog focus ---------- */
+
+dialog h3:focus { outline: none; }
+.fin-ok { margin-top: 10px; text-align: center; font-size: 13px; color: #7ddc9a; }
+.link-btn {
+  display: block;
+  margin: 10px auto 0;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
