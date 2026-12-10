@@ -119,6 +119,10 @@ function startOfWeek(date) {
   return result;
 }
 
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
 function timeToMinutes(time) {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
@@ -156,7 +160,9 @@ let studentsById = new Map();
 let groupsById = new Map();
 let mode = "students";
 let showArchived = false;
-let weekStart = startOfWeek(new Date());
+let calView = "month";                 // "month", "week" or "day"
+let calBack = "month";                 // where the Back button leads from the day view
+let calDate = startOfDay(new Date());  // the date the calendar is "looking at"
 
 async function loadAll() {
   students = await dbGetAll("students");
@@ -426,29 +432,161 @@ function lessonTitle(lesson) {
   return target ? target.name : "—";
 }
 
+const calViewSwitch = document.getElementById("cal-view");
+const calViewButtons = document.querySelectorAll("#cal-view .seg");
+const calBackButton = document.getElementById("cal-back");
+
+const DAY_FULL = ["Понеділок", "Вівторок", "Середа", "Четвер", "П’ятниця", "Субота", "Неділя"];
+const MONTHS_GEN = [
+  "січня", "лютого", "березня", "квітня", "травня", "червня",
+  "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
+];
+
+function pluralLessons(count) {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (last === 1 && lastTwo !== 11) return `${count} урок`;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} уроки`;
+  return `${count} уроків`;
+}
+
 function renderCalendar() {
-  const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+  calViewButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === calView);
+  });
+  calViewSwitch.hidden = calView === "day";
+  calBackButton.hidden = calView !== "day";
+  if (calView === "day") {
+    calBackButton.textContent = calBack === "week" ? "‹ Тиждень" : "‹ Місяць";
+  }
+  calElement.classList.toggle("wide", calView === "day");
+
+  if (calView === "month") {
+    renderMonthView();
+  } else {
+    renderTimeGrid();
+  }
+}
+
+function openDay(date, from) {
+  calDate = startOfDay(date);
+  calBack = from;
+  calView = "day";
+  renderCalendar();
+  window.scrollTo(0, 0);
+}
+
+// ----- month: a grid of days with dots, tap a day to open it -----
+
+function renderMonthView() {
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  const first = new Date(year, month, 1);
+  const gridStart = startOfWeek(first);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const offset = (first.getDay() + 6) % 7;
+  const weeks = Math.ceil((offset + daysInMonth) / 7);
+  const todayKey = toDateKey(new Date());
+
+  const prefix = `${year}-${pad(month + 1)}`;
+  const monthCount = lessons.filter(
+    (lesson) => lesson.date.startsWith(prefix) && lesson.status !== "cancelled"
+  ).length;
+  calTitle.textContent = `${MONTHS[month]} ${year}`;
+  calRange.textContent = monthCount ? pluralLessons(monthCount) : "Уроків немає";
+
+  calElement.innerHTML = "";
+
+  const head = el("div", "mgrid");
+  DAY_NAMES.forEach((name) => head.append(el("div", "mhead", name)));
+  calElement.append(head);
+
+  const grid = el("div", "mgrid");
+  for (let index = 0; index < weeks * 7; index++) {
+    const day = addDays(gridStart, index);
+    const key = toDateKey(day);
+    let className = "mcell";
+    if (day.getMonth() !== month) className += " out";
+    if (key === todayKey) className += " today";
+
+    const cell = el("button", className);
+    cell.append(el("span", "mnum", String(day.getDate())));
+
+    const dayLessons = lessons
+      .filter((lesson) => lesson.date === key)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+    if (dayLessons.length > 0) {
+      const dots = el("div", "dots");
+      dayLessons.slice(0, 6).forEach((lesson) => {
+        dots.append(el("i", `dot ${lesson.targetType} ${lesson.status}`));
+      });
+      if (dayLessons.length > 6) dots.append(el("span", "more-dots", `+${dayLessons.length - 6}`));
+      cell.append(dots);
+    }
+
+    cell.addEventListener("click", () => openDay(day, "month"));
+    grid.append(cell);
+  }
+  calElement.append(grid);
+
+  const legend = el("div", "mlegend");
+  [
+    ["student planned", "індивідуальні"],
+    ["group planned", "групові"],
+    ["student done", "проведені"],
+    ["student cancelled", "скасовані"],
+  ].forEach(([classes, label]) => {
+    const item = el("span", "legend-item");
+    item.append(el("i", `dot ${classes}`), document.createTextNode(label));
+    legend.append(item);
+  });
+  calElement.append(legend);
+}
+
+// ----- week and day: the hour grid (one column for a day) -----
+
+function renderTimeGrid() {
+  const isDay = calView === "day";
+  const days = isDay
+    ? [calDate]
+    : Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(calDate), index));
   const todayKey = toDateKey(new Date());
   const hoursCount = CAL_END_HOUR - CAL_START_HOUR;
+  const columnsTemplate = `30px repeat(${days.length}, 1fr)`;
 
-  const middle = days[3];
-  calTitle.textContent = `${MONTHS[middle.getMonth()]} ${middle.getFullYear()}`;
-  calRange.textContent =
-    `${days[0].getDate()} ${MONTHS_SHORT[days[0].getMonth()]} – ` +
-    `${days[6].getDate()} ${MONTHS_SHORT[days[6].getMonth()]}`;
+  if (isDay) {
+    const weekday = (calDate.getDay() + 6) % 7;
+    calTitle.textContent = `${DAY_FULL[weekday]}, ${calDate.getDate()} ${MONTHS_GEN[calDate.getMonth()]}`;
+    const todays = lessons.filter(
+      (lesson) => lesson.date === toDateKey(calDate) && lesson.status !== "cancelled"
+    );
+    const minutes = todays.reduce((sum, lesson) => sum + lesson.durationMin, 0);
+    calRange.textContent = todays.length
+      ? `${pluralLessons(todays.length)} · ${formatHours(minutes)}`
+      : "Уроків немає";
+  } else {
+    const middle = days[3];
+    calTitle.textContent = `${MONTHS[middle.getMonth()]} ${middle.getFullYear()}`;
+    calRange.textContent =
+      `${days[0].getDate()} ${MONTHS_SHORT[days[0].getMonth()]} – ` +
+      `${days[6].getDate()} ${MONTHS_SHORT[days[6].getMonth()]}`;
+  }
 
   calElement.innerHTML = "";
 
   // day names row
   const header = el("div", "cal-days");
+  header.style.gridTemplateColumns = columnsTemplate;
   header.append(el("div"));
-  days.forEach((day, index) => {
-    const cell = el("div");
+  days.forEach((day) => {
+    const weekdayIndex = (day.getDay() + 6) % 7;
+    const cell = el("div", isDay ? "" : "cal-day-head");
     const isToday = toDateKey(day) === todayKey;
     cell.append(
-      el("div", "", DAY_NAMES[index]),
+      el("div", "", DAY_NAMES[weekdayIndex]),
       el("div", isToday ? "cal-day-num today" : "cal-day-num", String(day.getDate()))
     );
+    if (!isDay) cell.addEventListener("click", () => openDay(day, "week"));
     header.append(cell);
   });
   calElement.append(header);
@@ -456,6 +594,7 @@ function renderCalendar() {
   // grid body
   const body = el("div", "cal-body");
   body.style.height = `${hoursCount * HOUR_PX}px`;
+  body.style.gridTemplateColumns = columnsTemplate;
 
   const times = el("div", "cal-times");
   for (let hour = 0; hour <= hoursCount; hour++) {
@@ -498,6 +637,11 @@ function renderCalendar() {
         block.style.top = `${top}px`;
         block.style.height = `${lesson.durationMin * HOUR_PX / 60 - 2}px`;
         block.append(el("span", "", lessonTitle(lesson)));
+        if (isDay) {
+          const endTime = minutesToTime(timeToMinutes(lesson.startTime) + lesson.durationMin);
+          const money = lesson.status === "cancelled" ? "" : ` · ${formatMoney(lessonTotal(lesson))}`;
+          block.append(el("span", "sub", `${lesson.startTime}–${endTime}${money}`));
+        }
         if (pickedLesson && pickedLesson.id === lesson.id) block.classList.add("picked");
 
         block.addEventListener("click", (event) => {
@@ -522,18 +666,45 @@ function renderCalendar() {
   calElement.append(body);
 }
 
-document.getElementById("cal-prev").addEventListener("click", () => {
-  weekStart = addDays(weekStart, -7);
-  renderCalendar();
-});
+// ----- navigation -----
 
-document.getElementById("cal-next").addEventListener("click", () => {
-  weekStart = addDays(weekStart, 7);
+function shiftCalendar(direction) {
+  if (calView === "month") {
+    const target = new Date(calDate.getFullYear(), calDate.getMonth() + direction, 1);
+    const today = startOfDay(new Date());
+    const isThisMonth =
+      target.getFullYear() === today.getFullYear() && target.getMonth() === today.getMonth();
+    calDate = isThisMonth ? today : target;
+  } else if (calView === "week") {
+    calDate = addDays(calDate, 7 * direction);
+  } else {
+    calDate = addDays(calDate, direction);
+  }
   renderCalendar();
-});
+}
 
+function setCalView(view) {
+  if (view === "week" && calView === "month") {
+    const today = startOfDay(new Date());
+    if (today.getFullYear() === calDate.getFullYear() && today.getMonth() === calDate.getMonth()) {
+      calDate = today;
+    }
+  }
+  calView = view;
+  renderCalendar();
+}
+
+document.getElementById("cal-prev").addEventListener("click", () => shiftCalendar(-1));
+document.getElementById("cal-next").addEventListener("click", () => shiftCalendar(1));
 document.getElementById("cal-today").addEventListener("click", () => {
-  weekStart = startOfWeek(new Date());
+  calDate = startOfDay(new Date());
+  renderCalendar();
+});
+calViewButtons.forEach((button) => {
+  button.addEventListener("click", () => setCalView(button.dataset.view));
+});
+calBackButton.addEventListener("click", () => {
+  calView = calBack;
   renderCalendar();
 });
 
@@ -1102,7 +1273,7 @@ lessonForm.addEventListener("submit", async (event) => {
 
   await dbPutMany("lessons", toSave);
   lessonDialog.close();
-  weekStart = startOfWeek(parseDateKey(date));
+  calDate = parseDateKey(date);
   await loadAll();
 });
 
@@ -1822,6 +1993,44 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && shotMode) exitShotMode();
 });
+
+// ---------- Theme (auto / light / dark) ----------
+
+const THEME_KEY = "kotyk-theme";
+const themeButtons = document.querySelectorAll("#theme-mode .seg");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const lightQuery = window.matchMedia("(prefers-color-scheme: light)");
+
+function getThemeMode() {
+  try {
+    return localStorage.getItem(THEME_KEY) || "auto";
+  } catch {
+    return "auto";
+  }
+}
+
+function applyTheme() {
+  const mode = getThemeMode();
+  const light = mode === "light" || (mode === "auto" && lightQuery.matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  if (themeColorMeta) themeColorMeta.content = light ? "#c93573" : "#0f0f11";
+  themeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.themeMode === mode);
+  });
+}
+
+themeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(THEME_KEY, button.dataset.themeMode);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
+    applyTheme();
+  });
+});
+lightQuery.addEventListener("change", applyTheme);
+applyTheme();
 
 // ---------- Start ----------
 

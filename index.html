@@ -9,6 +9,18 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Kotyk Lessons">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem("kotyk-theme") || "auto";
+        var light = mode === "light" ||
+          (mode === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -58,6 +70,13 @@
               <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
             </button>
           </div>
+        </div>
+        <div class="cal-switch">
+          <div class="segmented" id="cal-view">
+            <button class="seg active" data-view="month">Місяць</button>
+            <button class="seg" data-view="week">Тиждень</button>
+          </div>
+          <button class="small-btn" id="cal-back" hidden>‹ Місяць</button>
         </div>
         <div class="place-bar" id="place-bar" hidden>
           <div class="place-info" id="place-info"></div>
@@ -141,6 +160,14 @@
 
       <section class="screen" id="screen-more">
         <h2>Ще</h2>
+        <div class="more-card">
+          <h3 class="more-title">Вигляд</h3>
+          <div class="segmented" id="theme-mode">
+            <button class="seg" data-theme-mode="auto">Авто</button>
+            <button class="seg" data-theme-mode="light">Світла</button>
+            <button class="seg" data-theme-mode="dark">Темна</button>
+          </div>
+        </div>
         <div class="more-card">
           <h3 class="more-title">Резервна копія</h3>
           <p class="more-text">Дані зберігаються лише на цьому пристрої. Зберігай копію регулярно, особливо перед очищенням даних Safari чи видаленням застосунку.</p>
