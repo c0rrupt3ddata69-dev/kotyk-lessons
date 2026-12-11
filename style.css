@@ -814,3 +814,211 @@ html[data-theme="light"] .top .icon-btn.alert::after { background: #ffffff; bord
 html[data-theme="light"] .lesson.student.done { background: #eeb3cb; color: #5a1f3c; opacity: 1; }
 html[data-theme="light"] .lesson.group.done { background: #cdbbe0; color: #3b2457; opacity: 1; }
 html[data-theme="light"] .lesson.cancelled { background: #f1dde6; }
+
+/* ================= Motion ================= */
+
+:root { --pink-tint: rgba(229, 97, 155, 0.16); }
+html[data-theme="light"] { --pink-tint: rgba(207, 58, 118, 0.12); }
+.more-title.spaced { margin-top: 18px; }
+main { touch-action: pan-y pinch-zoom; }
+
+/* tab bar: sliding pill + bouncing icon */
+.tab { z-index: 1; }
+.tab-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 0;
+  border-radius: 18px;
+  background: var(--pink-tint);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.4, 1),
+              width 0.4s cubic-bezier(0.3, 1.25, 0.4, 1), opacity 0.2s;
+}
+.tab.active .ico { animation: icon-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes icon-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* screens slide in from the side of the tab that was tapped */
+.screen.entering { animation: screen-in-right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.screen.entering[data-dir="left"] { animation-name: screen-in-left; }
+.screen.entering[data-dir="up"] { animation-name: screen-in-up; }
+@keyframes screen-in-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes screen-in-left { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes screen-in-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.screen.entering :is(.list, #statement, #fin-content) > * {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--n, 0) * 40ms);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(1) { --n: 1; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(2) { --n: 2; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(3) { --n: 3; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(4) { --n: 4; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(5) { --n: 5; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(6) { --n: 6; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(7) { --n: 7; }
+.screen.entering :is(.list, #statement, #fin-content) > :nth-child(8) { --n: 8; }
+
+/* calendar: period change, opening / closing a day */
+.cal.anim-next { animation: cal-next 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cal.anim-prev { animation: cal-prev 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cal.anim-zoom-in { animation: cal-zoom-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cal.anim-zoom-out { animation: cal-zoom-out 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cal.anim-fade { animation: cal-fade 0.28s ease; }
+@keyframes cal-next { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes cal-prev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@keyframes cal-zoom-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes cal-zoom-out { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: none; } }
+@keyframes cal-fade { from { opacity: 0; } to { opacity: 1; } }
+.lesson.pop { animation: block-pop 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes block-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+
+/* cat button and quick actions */
+.fab.bounce { animation: fab-bounce 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes fab-bounce {
+  0% { transform: translateX(-50%) scale(1); }
+  35% { transform: translateX(-50%) scale(1.14) rotate(-10deg); }
+  70% { transform: translateX(-50%) scale(0.96) rotate(6deg); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+.quick.open button { animation: pop-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.quick.open button:nth-child(2) { animation-delay: 50ms; }
+.quick.open button:nth-child(3) { animation-delay: 100ms; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(0.7); } to { opacity: 1; transform: none; } }
+
+/* press feedback */
+:is(.student-card, .lesson-row, .small-btn, .btn, .chip, .seg, .mcell, .icon-btn, .tab) {
+  transition: transform 0.14s ease;
+}
+:is(.student-card, .lesson-row, .small-btn, .btn, .chip, .seg, .mcell, .icon-btn, .tab):active {
+  transform: scale(0.96);
+}
+
+/* bottom sheets instead of centered windows */
+dialog {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 8px 20px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  border-bottom: none;
+}
+dialog[open] { animation: sheet-up 0.34s cubic-bezier(0.2, 0.9, 0.2, 1); }
+dialog[open]::backdrop { animation: fade-in 0.28s both; }
+dialog.closing { animation: sheet-down 0.22s ease-in forwards; }
+dialog.closing::backdrop { animation: fade-out 0.22s forwards; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+.sheet-grabber {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin: 0 -20px 4px;
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-grabber::after {
+  content: "";
+  width: 42px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: 0.45;
+}
+
+/* swipe actions on lesson rows */
+.swipe-wrap { position: relative; margin-top: 8px; border-radius: 16px; overflow: hidden; }
+.swipe-wrap .lesson-row {
+  position: relative;
+  margin-top: 0;
+  touch-action: pan-y;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  font-size: 13px;
+  color: #ffffff;
+  opacity: 0;
+}
+.swipe-wrap[data-side="right"] .swipe-bg { background: #1b8049; opacity: 1; }
+.swipe-wrap[data-side="left"] .swipe-bg { background: #6b6b75; opacity: 1; }
+.swipe-bg span { visibility: hidden; }
+.swipe-wrap[data-side="right"] .sw-left,
+.swipe-wrap[data-side="left"] .sw-right { visibility: visible; }
+.swipe-wrap.armed .swipe-bg { filter: brightness(1.12); }
+
+/* undo toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(98px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(92vw, 440px);
+  padding: 10px 12px 10px 16px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 16px;
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+  animation: toast-in 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.toast-btn {
+  padding: 4px 6px;
+  background: none;
+  border: none;
+  color: #b8286a;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+html[data-theme="light"] .toast-btn { color: #ffb3d1; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
+/* splash on cold start */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  pointer-events: none;
+  animation: splash-out 0.45s ease 0.85s forwards;
+}
+.splash-cat { width: 110px; height: 110px; animation: splash-cat 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes splash-cat { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+
+/* motion switched off (system "reduce motion" or the setting) */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion="off"] .splash,
+html[data-motion="off"] .shot-hint { display: none !important; }

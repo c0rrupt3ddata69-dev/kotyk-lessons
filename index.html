@@ -16,6 +16,10 @@
         var light = mode === "light" ||
           (mode === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        var storedMotion = localStorage.getItem("kotyk-motion");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var motionOn = storedMotion ? storedMotion === "on" : !reduce;
+        document.documentElement.dataset.motion = motionOn ? "on" : "off";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
       }
@@ -44,6 +48,10 @@
       </symbol>
     </defs>
   </svg>
+
+  <div class="splash" id="splash" aria-hidden="true">
+    <svg class="splash-cat"><use href="#cat"/></svg>
+  </div>
 
   <div class="app">
     <header class="top">
@@ -167,6 +175,11 @@
             <button class="seg" data-theme-mode="light">Світла</button>
             <button class="seg" data-theme-mode="dark">Темна</button>
           </div>
+          <h3 class="more-title spaced">Анімації</h3>
+          <div class="segmented" id="motion-mode">
+            <button class="seg" data-motion-mode="on">Увімкнені</button>
+            <button class="seg" data-motion-mode="off">Вимкнені</button>
+          </div>
         </div>
         <div class="more-card">
           <h3 class="more-title">Резервна копія</h3>
@@ -187,6 +200,7 @@
     </div>
 
     <nav class="tabbar">
+      <span class="tab-indicator" id="tab-indicator"></span>
       <button class="tab active" data-screen="calendar">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Календар
@@ -211,6 +225,11 @@
   </div>
 
   <div class="shot-hint" id="shot-hint">Торкнись екрана, щоб вийти</div>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toast-text"></span>
+    <button class="toast-btn" id="toast-undo">Повернути</button>
+  </div>
 
   <dialog id="payment-dialog">
     <form id="payment-form">

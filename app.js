@@ -31,7 +31,29 @@ moreButton.addEventListener("click", () => {
   quickMenu.classList.remove("open");
 });
 
+const TAB_ORDER = ["calendar", "lessons", "students", "finance"];
+let currentScreen = "calendar";
+const tabIndicator = document.getElementById("tab-indicator");
+
+function motionOn() {
+  return document.documentElement.dataset.motion !== "off";
+}
+
+function updateTabIndicator() {
+  const active = document.querySelector(".tab.active");
+  if (!active) {
+    tabIndicator.style.opacity = "0";
+    return;
+  }
+  tabIndicator.style.opacity = "1";
+  tabIndicator.style.width = `${active.offsetWidth}px`;
+  tabIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
 function showScreen(name) {
+  const previous = currentScreen;
+  currentScreen = name;
+
   moreButton.classList.toggle("active", name === "more");
   screens.forEach((screen) => {
     screen.classList.toggle("active", screen.id === `screen-${name}`);
@@ -39,6 +61,26 @@ function showScreen(name) {
   tabs.forEach((tab) => {
     tab.classList.toggle("active", tab.dataset.screen === name);
   });
+  updateTabIndicator();
+
+  if (name !== previous && motionOn()) {
+    const fromIndex = TAB_ORDER.indexOf(previous);
+    const toIndex = TAB_ORDER.indexOf(name);
+    let direction = "up";
+    if (fromIndex >= 0 && toIndex >= 0) direction = toIndex > fromIndex ? "right" : "left";
+
+    const screen = document.getElementById(`screen-${name}`);
+    screen.dataset.dir = direction;
+    screen.classList.remove("entering");
+    void screen.offsetWidth;
+    screen.classList.add("entering");
+    setTimeout(() => screen.classList.remove("entering"), 700);
+
+    if (name === "finance") {
+      financeFrom = { earned: 0, paid: 0, debt: 0 };
+      renderFinance();
+    }
+  }
 }
 
 tabs.forEach((tab) => {
@@ -50,6 +92,12 @@ tabs.forEach((tab) => {
 
 fab.addEventListener("click", () => {
   quickMenu.classList.toggle("open");
+  if (motionOn()) {
+    fab.classList.remove("bounce");
+    void fab.offsetWidth;
+    fab.classList.add("bounce");
+    setTimeout(() => fab.classList.remove("bounce"), 520);
+  }
 });
 
 quickMenu.querySelectorAll("button").forEach((button) => {
@@ -161,6 +209,7 @@ let groupsById = new Map();
 let mode = "students";
 let showArchived = false;
 let calView = "month";                 // "month", "week" or "day"
+let lastPop = null;                    // lessons that just appeared / moved (for a small animation)
 let calBack = "month";                 // where the Back button leads from the day view
 let calDate = startOfDay(new Date());  // the date the calendar is "looking at"
 
@@ -473,6 +522,7 @@ function openDay(date, from) {
   calBack = from;
   calView = "day";
   renderCalendar();
+  playCalAnim("zoom-in");
   window.scrollTo(0, 0);
 }
 
@@ -643,6 +693,9 @@ function renderTimeGrid() {
           block.append(el("span", "sub", `${lesson.startTime}–${endTime}${money}`));
         }
         if (pickedLesson && pickedLesson.id === lesson.id) block.classList.add("picked");
+        if (lastPop && (lastPop.ids.includes(lesson.id) || lastPop.createdAts.includes(lesson.createdAt))) {
+          block.classList.add("pop");
+        }
 
         block.addEventListener("click", (event) => {
           event.stopPropagation();
@@ -681,6 +734,7 @@ function shiftCalendar(direction) {
     calDate = addDays(calDate, direction);
   }
   renderCalendar();
+  playCalAnim(direction > 0 ? "next" : "prev");
 }
 
 function setCalView(view) {
@@ -692,6 +746,7 @@ function setCalView(view) {
   }
   calView = view;
   renderCalendar();
+  playCalAnim("fade");
 }
 
 document.getElementById("cal-prev").addEventListener("click", () => shiftCalendar(-1));
@@ -699,6 +754,7 @@ document.getElementById("cal-next").addEventListener("click", () => shiftCalenda
 document.getElementById("cal-today").addEventListener("click", () => {
   calDate = startOfDay(new Date());
   renderCalendar();
+  playCalAnim("fade");
 });
 calViewButtons.forEach((button) => {
   button.addEventListener("click", () => setCalView(button.dataset.view));
@@ -706,6 +762,7 @@ calViewButtons.forEach((button) => {
 calBackButton.addEventListener("click", () => {
   calView = calBack;
   renderCalendar();
+  playCalAnim("zoom-out");
 });
 
 // ---------- Move / copy lessons ----------
@@ -795,6 +852,10 @@ async function placeLesson(source, dateKey, startMinutes, copy) {
   }
 
   await dbPut("lessons", lesson);
+  lastPop = copy
+    ? { ids: [], createdAts: [lesson.createdAt] }
+    : { ids: [source.id], createdAts: [] };
+  setTimeout(() => { lastPop = null; }, 700);
   await loadAll();
   return true;
 }
@@ -1272,6 +1333,11 @@ lessonForm.addEventListener("submit", async (event) => {
   }
 
   await dbPutMany("lessons", toSave);
+  lastPop = {
+    ids: toSave.filter((item) => item.id).map((item) => item.id),
+    createdAts: toSave.filter((item) => !item.id).map((item) => item.createdAt),
+  };
+  setTimeout(() => { lastPop = null; }, 700);
   lessonDialog.close();
   calDate = parseDateKey(date);
   await loadAll();
@@ -1332,6 +1398,7 @@ const finMonthLabel = document.getElementById("fin-month");
 const finContent = document.getElementById("fin-content");
 
 let financeMonth = monthKeyOf(toDateKey(new Date()));
+let financeFrom = { earned: 0, paid: 0, debt: 0 };
 
 function monthKeyOf(dateKey) {
   return dateKey.slice(0, 7);
@@ -1450,10 +1517,8 @@ function renderFinance() {
 
   // big number
   const hero = el("div", "fin-hero");
-  hero.append(
-    el("div", "fin-label", "Зароблено за місяць"),
-    el("div", "fin-value", formatMoney(data.earned))
-  );
+  const heroValue = el("div", "fin-value", formatMoney(data.earned));
+  hero.append(el("div", "fin-label", "Зароблено за місяць"), heroValue);
   const prevEarned = computeFinance(addMonths(financeMonth, -1), "month").earned;
   if (prevEarned > 0) {
     const diff = Math.round(((data.earned - prevEarned) / prevEarned) * 100);
@@ -1469,16 +1534,23 @@ function renderFinance() {
   const grid = el("div", "fin-grid");
   const addCard = (label, value, extraClass = "") => {
     const card = el("div", "fin-card");
-    card.append(el("div", "fin-label", label), el("div", `fin-value ${extraClass}`.trim(), value));
+    const valueElement = el("div", `fin-value ${extraClass}`.trim(), value);
+    card.append(el("div", "fin-label", label), valueElement);
     grid.append(card);
+    return valueElement;
   };
-  addCard("Отримано", formatMoney(data.paid));
-  addCard(
+  const paidValue = addCard("Отримано", formatMoney(data.paid));
+  const debtValue = addCard(
     data.debt < 0 ? "Переплата" : "Борг",
     formatMoney(Math.abs(data.debt)),
     data.debt > 0 ? "debt" : ""
   );
   finContent.append(grid);
+
+  countUp(heroValue, data.earned, formatMoney, financeFrom.earned);
+  countUp(paidValue, data.paid, formatMoney, financeFrom.paid);
+  countUp(debtValue, Math.abs(data.debt), formatMoney, financeFrom.debt);
+  financeFrom = { earned: data.earned, paid: data.paid, debt: Math.abs(data.debt) };
 
   // who owes
   const allRows = Array.from(data.perStudent.entries())
@@ -1838,8 +1910,21 @@ function buildLessonRow(lesson, studentId) {
   if (tagText) right.append(el("div", `row-tag ${tagClass}`, tagText));
 
   row.append(dateChip, info, right);
-  row.addEventListener("click", () => openLessonForm(lesson));
-  return row;
+
+  const wrap = el("div", "swipe-wrap");
+  const background = el("div", "swipe-bg");
+  background.append(
+    el("span", "sw-left", lesson.status === "done" ? "↩ Повернути" : "✓ Проведено"),
+    el("span", "sw-right", lesson.status === "cancelled" ? "↩ Повернути" : "Скасувати")
+  );
+  wrap.append(background, row);
+
+  row.addEventListener("click", () => {
+    if (wrap.dataset.swiped) return;
+    openLessonForm(lesson);
+  });
+  attachRowSwipe(wrap, row, lesson);
+  return wrap;
 }
 
 function renderLessonsList() {
@@ -2032,6 +2117,301 @@ themeButtons.forEach((button) => {
 lightQuery.addEventListener("change", applyTheme);
 applyTheme();
 
+// ---------- Motion: swipes, sheets, toast, count-up ----------
+
+let toastTimer = null;
+
+function hideToast() {
+  document.getElementById("toast").hidden = true;
+  clearTimeout(toastTimer);
+}
+
+function showToast(text, onUndo) {
+  const toast = document.getElementById("toast");
+  const undo = document.getElementById("toast-undo");
+  document.getElementById("toast-text").textContent = text;
+  undo.hidden = !onUndo;
+  undo.onclick = async () => {
+    hideToast();
+    if (onUndo) await onUndo();
+  };
+  toast.hidden = false;
+  toast.style.animation = "none";
+  void toast.offsetWidth;
+  toast.style.animation = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4500);
+}
+
+async function changeLessonStatus(lesson, newStatus, message) {
+  const previousStatus = lesson.status;
+  await dbPut("lessons", { ...lesson, status: newStatus });
+  await loadAll();
+  showToast(message, async () => {
+    await dbPut("lessons", { ...lesson, status: previousStatus });
+    await loadAll();
+  });
+}
+
+function countUp(element, to, format, from, duration = 520) {
+  if (!motionOn() || from === to) {
+    element.textContent = format(to);
+    return;
+  }
+  const startedAt = performance.now();
+  element.textContent = format(from);
+  function frame(now) {
+    const progress = Math.min(1, (now - startedAt) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = format(from + (to - from) * eased);
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function playCalAnim(name) {
+  if (!motionOn()) return;
+  calElement.classList.remove("anim-next", "anim-prev", "anim-zoom-in", "anim-zoom-out", "anim-fade");
+  void calElement.offsetWidth;
+  calElement.classList.add(`anim-${name}`);
+  setTimeout(() => calElement.classList.remove(`anim-${name}`), 450);
+}
+
+// finger swipe left / right on an element (mouse is left for dragging lessons)
+function attachSwipe(element, onSwipe, options = {}) {
+  let startX = 0;
+  let startY = 0;
+  let startedAt = 0;
+  let tracking = false;
+
+  element.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    if (options.ignore && options.ignore(event)) return;
+    tracking = true;
+    startX = event.clientX;
+    startY = event.clientY;
+    startedAt = performance.now();
+  });
+  element.addEventListener("pointerup", (event) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = event.clientX - startX;
+    const dy = event.clientY - startY;
+    const quick = performance.now() - startedAt < 700;
+    if (quick && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      onSwipe(dx < 0 ? 1 : -1);
+    }
+  });
+  element.addEventListener("pointercancel", () => { tracking = false; });
+}
+
+function swipeTab(direction) {
+  const index = TAB_ORDER.indexOf(currentScreen);
+  if (index < 0) return;
+  const next = TAB_ORDER[index + direction];
+  if (next) showScreen(next);
+}
+
+attachSwipe(calElement, (direction) => shiftCalendar(direction));
+attachSwipe(document.querySelector("main"), swipeTab, {
+  ignore: (event) =>
+    currentScreen === "calendar" ||
+    currentScreen === "more" ||
+    Boolean(event.target.closest(".lesson-row, input, select, textarea")),
+});
+
+// swipe a lesson row: right = done, left = cancel
+function attachRowSwipe(wrap, row, lesson) {
+  const THRESHOLD = 90;
+  let startX = 0;
+  let startY = 0;
+  let dx = 0;
+  let active = false;
+  let horizontal = false;
+
+  row.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    active = true;
+    horizontal = false;
+    dx = 0;
+    startX = event.clientX;
+    startY = event.clientY;
+  });
+
+  row.addEventListener("pointermove", (event) => {
+    if (!active) return;
+    const moveX = event.clientX - startX;
+    const moveY = event.clientY - startY;
+    if (!horizontal) {
+      if (Math.abs(moveX) > 10 && Math.abs(moveX) > Math.abs(moveY) * 1.4) {
+        horizontal = true;
+        row.style.transition = "none";
+        try {
+          row.setPointerCapture(event.pointerId);
+        } catch {
+          // capture is only a convenience
+        }
+      } else {
+        return;
+      }
+    }
+    dx = Math.max(-150, Math.min(150, moveX));
+    row.style.transform = `translateX(${dx}px)`;
+    wrap.dataset.side = dx > 0 ? "right" : "left";
+    wrap.classList.toggle("armed", Math.abs(dx) > THRESHOLD);
+  });
+
+  function finish() {
+    if (!active) return;
+    active = false;
+    if (!horizontal) return;
+
+    wrap.dataset.swiped = "1";
+    setTimeout(() => { delete wrap.dataset.swiped; }, 400);
+
+    const passed = Math.abs(dx) > THRESHOLD;
+    const side = dx > 0 ? "right" : "left";
+    row.style.transition = "";
+    row.style.transform = "";
+    wrap.classList.remove("armed");
+    delete wrap.dataset.side;
+    if (!passed) return;
+
+    if (side === "right") {
+      if (lesson.status === "done") changeLessonStatus(lesson, "planned", "Урок повернуто в заплановані");
+      else changeLessonStatus(lesson, "done", "Урок позначено проведеним");
+    } else {
+      if (lesson.status === "cancelled") changeLessonStatus(lesson, "planned", "Урок повернуто в заплановані");
+      else changeLessonStatus(lesson, "cancelled", "Урок скасовано");
+    }
+  }
+  row.addEventListener("pointerup", finish);
+  row.addEventListener("pointercancel", finish);
+}
+
+// dialogs as bottom sheets: animated close, backdrop tap, drag the handle down
+const nativeDialogClose = HTMLDialogElement.prototype.close;
+
+function closeDialogNow(dialog) {
+  dialog.classList.remove("closing");
+  dialog.style.transform = "";
+  dialog.style.transition = "";
+  nativeDialogClose.call(dialog);
+}
+
+HTMLDialogElement.prototype.close = function () {
+  if (!this.open) return;
+  if (!motionOn() || this.classList.contains("closing")) {
+    closeDialogNow(this);
+    return;
+  }
+  this.classList.add("closing");
+  setTimeout(() => closeDialogNow(this), 220);
+};
+
+function setupSheet(dialog) {
+  const grabber = el("div", "sheet-grabber");
+  dialog.prepend(grabber);
+
+  let startY = 0;
+  let offset = 0;
+  let dragging = false;
+
+  grabber.addEventListener("pointerdown", (event) => {
+    dragging = true;
+    startY = event.clientY;
+    offset = 0;
+    dialog.style.transition = "none";
+    try {
+      grabber.setPointerCapture(event.pointerId);
+    } catch {
+      // capture is only a convenience
+    }
+  });
+  grabber.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    offset = Math.max(0, event.clientY - startY);
+    dialog.style.transform = `translateY(${offset}px)`;
+  });
+  function release() {
+    if (!dragging) return;
+    dragging = false;
+    if (offset > 110) {
+      dialog.style.transition = "transform 0.2s ease-in";
+      dialog.style.transform = "translateY(100%)";
+      setTimeout(() => closeDialogNow(dialog), motionOn() ? 200 : 0);
+    } else {
+      dialog.style.transition = "transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1)";
+      dialog.style.transform = "";
+    }
+  }
+  grabber.addEventListener("pointerup", release);
+  grabber.addEventListener("pointercancel", release);
+
+  dialog.addEventListener("click", (event) => {
+    const box = dialog.getBoundingClientRect();
+    const outside =
+      event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom;
+    if (outside) dialog.close();
+  });
+}
+document.querySelectorAll("dialog").forEach(setupSheet);
+
+// ---------- Animations on / off ----------
+
+const MOTION_KEY = "kotyk-motion";
+const motionButtons = document.querySelectorAll("#motion-mode .seg");
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function getMotionSetting() {
+  try {
+    return localStorage.getItem(MOTION_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function applyMotion() {
+  const stored = getMotionSetting();
+  const on = stored ? stored === "on" : !reducedMotionQuery.matches;
+  document.documentElement.dataset.motion = on ? "on" : "off";
+  motionButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.motionMode === (on ? "on" : "off"));
+  });
+}
+
+motionButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(MOTION_KEY, button.dataset.motionMode);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
+    applyMotion();
+  });
+});
+reducedMotionQuery.addEventListener("change", applyMotion);
+applyMotion();
+
+// ---------- Splash (only on a cold start) ----------
+
+const splash = document.getElementById("splash");
+if (splash) {
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem("kotyk-splash") === "1";
+    sessionStorage.setItem("kotyk-splash", "1");
+  } catch {
+    seen = false;
+  }
+  if (seen || !motionOn()) {
+    splash.remove();
+  } else {
+    setTimeout(() => splash.remove(), 1500);
+  }
+}
+
 // ---------- Start ----------
 
 if (navigator.storage && navigator.storage.persist) {
@@ -2039,6 +2419,10 @@ if (navigator.storage && navigator.storage.persist) {
 }
 
 loadAll();
+updateTabIndicator();
+window.addEventListener("resize", updateTabIndicator);
+window.addEventListener("load", updateTabIndicator);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabIndicator);
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
