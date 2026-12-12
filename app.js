@@ -2,7 +2,11 @@
 
 const CAL_START_HOUR = 9;   // calendar starts at 09:00
 const CAL_END_HOUR = 22;    // calendar ends at 22:00
-const HOUR_PX = 56;         // height of one hour in the grid
+const desktopQuery = window.matchMedia("(min-width: 900px)");
+function isDesktop() {
+  return desktopQuery.matches;
+}
+let HOUR_PX = isDesktop() ? 64 : 56;   // height of one hour in the grid
 const SNAP_MIN = 30;        // tapping the grid snaps to 30 minutes
 const MOVE_SNAP_MIN = 15;   // moving / copying lessons snaps to 15 minutes
 const LONG_PRESS_MS = 450;  // how long to hold a lesson to pick it up
@@ -40,14 +44,17 @@ function motionOn() {
 }
 
 function updateTabIndicator() {
-  const active = document.querySelector(".tab.active");
+  const active = document.querySelector(isDesktop() ? ".tab.active" : ".tab.active:not(.desktop-only)");
   if (!active) {
     tabIndicator.style.opacity = "0";
     return;
   }
   tabIndicator.style.opacity = "1";
   tabIndicator.style.width = `${active.offsetWidth}px`;
-  tabIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
+  tabIndicator.style.height = isDesktop() ? `${active.offsetHeight}px` : "";
+  tabIndicator.style.transform = isDesktop()
+    ? `translate(${active.offsetLeft}px, ${active.offsetTop}px)`
+    : `translateX(${active.offsetLeft}px)`;
 }
 
 function showScreen(name) {
@@ -508,7 +515,8 @@ function renderCalendar() {
   if (calView === "day") {
     calBackButton.textContent = calBack === "week" ? "‹ Тиждень" : "‹ Місяць";
   }
-  calElement.classList.toggle("wide", calView === "day");
+  calElement.classList.toggle("wide", calView === "day" || isDesktop());
+  calElement.classList.toggle("single-day", calView === "day");
 
   if (calView === "month") {
     renderMonthView();
@@ -572,6 +580,17 @@ function renderMonthView() {
       });
       if (dayLessons.length > 6) dots.append(el("span", "more-dots", `+${dayLessons.length - 6}`));
       cell.append(dots);
+
+      const chips = el("div", "mchips");
+      dayLessons.slice(0, 3).forEach((lesson) => {
+        chips.append(el(
+          "span",
+          `mchip ${lesson.targetType} ${lesson.status}`,
+          `${lesson.startTime} ${lessonTitle(lesson)}`
+        ));
+      });
+      if (dayLessons.length > 3) chips.append(el("span", "mchip-more", `ще ${dayLessons.length - 3}`));
+      cell.append(chips);
     }
 
     cell.addEventListener("click", () => openDay(day, "month"));
@@ -687,7 +706,7 @@ function renderTimeGrid() {
         block.style.top = `${top}px`;
         block.style.height = `${lesson.durationMin * HOUR_PX / 60 - 2}px`;
         block.append(el("span", "", lessonTitle(lesson)));
-        if (isDay) {
+        if (isDay || isDesktop()) {
           const endTime = minutesToTime(timeToMinutes(lesson.startTime) + lesson.durationMin);
           const money = lesson.status === "cancelled" ? "" : ` · ${formatMoney(lessonTotal(lesson))}`;
           block.append(el("span", "sub", `${lesson.startTime}–${endTime}${money}`));
@@ -1743,6 +1762,8 @@ function renderMore() {
   }
   backupStatus.classList.toggle("warn", hasData && stale);
   moreButton.classList.toggle("alert", hasData && stale);
+  const moreTabItem = document.querySelector('.tab[data-screen="more"]');
+  if (moreTabItem) moreTabItem.classList.toggle("alert", hasData && stale);
 
   dataSummary.textContent =
     `У застосунку: учнів ${students.length} · груп ${groups.length} · ` +
@@ -2417,6 +2438,38 @@ if (splash) {
 if (navigator.storage && navigator.storage.persist) {
   navigator.storage.persist();
 }
+
+desktopQuery.addEventListener("change", () => {
+  HOUR_PX = isDesktop() ? 64 : 56;
+  renderCalendar();
+  updateTabIndicator();
+});
+
+// keyboard shortcuts (laptop)
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (document.querySelector("dialog[open]")) return;
+  const tag = document.activeElement ? document.activeElement.tagName : "";
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if (shotMode) return;
+
+  if (event.code === "KeyN") {
+    event.preventDefault();
+    showScreen("calendar");
+    openLessonForm(null, { date: toDateKey(new Date()), startTime: defaultStartTime() });
+    return;
+  }
+  if (currentScreen !== "calendar") return;
+
+  if (event.code === "ArrowLeft") shiftCalendar(-1);
+  else if (event.code === "ArrowRight") shiftCalendar(1);
+  else if (event.code === "KeyT") {
+    calDate = startOfDay(new Date());
+    renderCalendar();
+    playCalAnim("fade");
+  } else if (event.code === "Digit1") setCalView("month");
+  else if (event.code === "Digit2") setCalView("week");
+});
 
 loadAll();
 updateTabIndicator();

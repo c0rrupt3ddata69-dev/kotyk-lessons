@@ -181,6 +181,10 @@
             <button class="seg" data-motion-mode="off">Вимкнені</button>
           </div>
         </div>
+        <div class="more-card desktop-only-block">
+          <h3 class="more-title">Гарячі клавіші</h3>
+          <p class="more-text">← → : попередній або наступний період · T : сьогодні · N : новий урок · 1 : місяць · 2 : тиждень · Esc : закрити</p>
+        </div>
         <div class="more-card">
           <h3 class="more-title">Резервна копія</h3>
           <p class="more-text">Дані зберігаються лише на цьому пристрої. Зберігай копію регулярно, особливо перед очищенням даних Safari чи видаленням застосунку.</p>
@@ -201,6 +205,10 @@
 
     <nav class="tabbar">
       <span class="tab-indicator" id="tab-indicator"></span>
+      <div class="side-brand">
+        <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
+        <span>Kotyk Lessons</span>
+      </div>
       <button class="tab active" data-screen="calendar">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         Календар
@@ -218,8 +226,13 @@
         <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>
         Фінанси
       </button>
+      <button class="tab desktop-only" data-screen="more">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+        Ще
+      </button>
       <button class="fab" id="fab" aria-label="Швидкі дії">
         <svg aria-hidden="true"><use href="#cat"/></svg>
+        <span class="fab-label">Швидкі дії</span>
       </button>
     </nav>
   </div>
