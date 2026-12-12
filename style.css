@@ -1193,3 +1193,25 @@ html[data-motion="off"] .shot-hint { display: none !important; }
   dialog { max-width: 540px; }
   .mnum { text-align: center; padding: 0 5px; }
 }
+
+/* ================= Fluid layout: fill the window, always centered ================= */
+
+@media (min-width: 900px) {
+  .screen {
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 30px clamp(24px, 3.2vw, 72px);
+  }
+  #screen-finance { max-width: 980px; margin: 0 auto; }
+  #screen-more { max-width: 820px; margin: 0 auto; }
+  #screen-lessons { max-width: 1400px; }
+  #screen-students { max-width: 1560px; }
+  #students-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+
+  /* month cells grow with the window height */
+  .mcell { height: clamp(104px, calc((100vh - 360px) / var(--weeks, 5)), 220px); }
+  .mchip { font-size: clamp(11.5px, 0.8vw, 14px); padding: 3px 8px; }
+  .cal.single-day { max-width: 900px; }
+  .place-bar { max-width: none; }
+}

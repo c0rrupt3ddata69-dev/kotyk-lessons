@@ -6,7 +6,12 @@ const desktopQuery = window.matchMedia("(min-width: 900px)");
 function isDesktop() {
   return desktopQuery.matches;
 }
-let HOUR_PX = isDesktop() ? 64 : 56;   // height of one hour in the grid
+function computeHourPx() {
+  if (!isDesktop()) return 56;
+  // on a laptop the hour grid stretches to fill the window height (13 hours are shown)
+  return Math.max(60, Math.min(96, Math.floor((window.innerHeight - 300) / 13)));
+}
+let HOUR_PX = computeHourPx();   // height of one hour in the grid
 const SNAP_MIN = 30;        // tapping the grid snaps to 30 minutes
 const MOVE_SNAP_MIN = 15;   // moving / copying lessons snaps to 15 minutes
 const LONG_PRESS_MS = 450;  // how long to hold a lesson to pick it up
@@ -553,6 +558,7 @@ function renderMonthView() {
   calTitle.textContent = `${MONTHS[month]} ${year}`;
   calRange.textContent = monthCount ? pluralLessons(monthCount) : "Уроків немає";
 
+  calElement.style.setProperty("--weeks", String(weeks));
   calElement.innerHTML = "";
 
   const head = el("div", "mgrid");
@@ -2440,9 +2446,22 @@ if (navigator.storage && navigator.storage.persist) {
 }
 
 desktopQuery.addEventListener("change", () => {
-  HOUR_PX = isDesktop() ? 64 : 56;
+  HOUR_PX = computeHourPx();
   renderCalendar();
   updateTabIndicator();
+});
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const next = computeHourPx();
+    if (next !== HOUR_PX) {
+      HOUR_PX = next;
+      renderCalendar();
+    }
+    updateTabIndicator();
+  }, 120);
 });
 
 // keyboard shortcuts (laptop)
