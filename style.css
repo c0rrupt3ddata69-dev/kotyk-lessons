@@ -1215,3 +1215,6 @@ html[data-motion="off"] .shot-hint { display: none !important; }
   .cal.single-day { max-width: 900px; }
   .place-bar { max-width: none; }
 }
+
+/* trackpad: a two-finger sideways swipe must not navigate the browser back / forward */
+html, body { overscroll-behavior-x: none; }

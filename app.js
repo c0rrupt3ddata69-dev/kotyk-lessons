@@ -799,9 +799,10 @@ const placeModeButtons = document.querySelectorAll("#place-mode .seg");
 let pickedLesson = null;   // the lesson chosen for moving or copying
 let pickMode = "move";     // "move" or "copy"
 let suppressClick = false; // ignore the click that follows a drag or long press
+let longPressActive = false; // a lesson was just picked up by a long press: do not treat the release as a swipe
 
 // any new touch / mouse press starts a fresh interaction
-document.addEventListener("pointerdown", () => { suppressClick = false; }, true);
+document.addEventListener("pointerdown", () => { suppressClick = false; longPressActive = false; }, true);
 
 function updatePlaceBar() {
   placeBar.hidden = !pickedLesson;
@@ -913,6 +914,7 @@ function attachLessonGestures(block, lesson) {
 
     const timer = setTimeout(() => {
       longPressed = true;
+      longPressActive = true;
       startPicking(lesson, block);
     }, LONG_PRESS_MS);
 
@@ -2222,10 +2224,12 @@ function attachSwipe(element, onSwipe, options = {}) {
   element.addEventListener("pointerup", (event) => {
     if (!tracking) return;
     tracking = false;
+    if (longPressActive) return;
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
-    const quick = performance.now() - startedAt < 700;
-    if (quick && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    const notTooSlow = performance.now() - startedAt < 1500;
+    const minDistance = Math.max(60, window.innerWidth * 0.05);
+    if (notTooSlow && Math.abs(dx) > minDistance && Math.abs(dx) > Math.abs(dy) * 1.5) {
       onSwipe(dx < 0 ? 1 : -1);
     }
   });
@@ -2239,15 +2243,56 @@ function swipeTab(direction) {
   if (next) showScreen(next);
 }
 
-attachSwipe(calElement, (direction) => shiftCalendar(direction));
-attachSwipe(document.querySelector("main"), swipeTab, {
-  ignore: (event) =>
-    currentScreen === "calendar" ||
+function swipeIgnored(event) {
+  return (
     currentScreen === "more" ||
-    Boolean(event.target.closest(".lesson-row, input, select, textarea")),
-});
+    shotMode ||
+    Boolean(event.target.closest(
+      "dialog, .tabbar, .quick, .toast, .lesson-row, input, select, textarea"
+    ))
+  );
+}
+
+// a finger swipe anywhere on the page: the calendar turns its period, other tabs switch tab
+attachSwipe(document, (direction) => {
+  if (currentScreen === "calendar") shiftCalendar(direction);
+  else swipeTab(direction);
+}, { ignore: swipeIgnored });
+
+// a two-finger sideways swipe on a trackpad (it arrives as horizontal "wheel" events)
+function attachWheelSwipe(onSwipe, shouldIgnore) {
+  let sum = 0;
+  let locked = false;
+  let idleTimer = null;
+
+  document.addEventListener("wheel", (event) => {
+    if (shouldIgnore(event)) return;
+    const dx = event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX;
+    const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.2) return;   // vertical scrolling stays normal
+
+    event.preventDefault();
+    clearTimeout(idleTimer);
+    // one gesture = one step; the momentum tail of the same gesture is ignored
+    idleTimer = setTimeout(() => { sum = 0; locked = false; }, 170);
+    if (locked) return;
+    sum += dx;
+    if (Math.abs(sum) > 90) {
+      locked = true;
+      onSwipe(sum > 0 ? 1 : -1);
+      sum = 0;
+    }
+  }, { passive: false });
+}
+
+attachWheelSwipe(
+  (direction) => shiftCalendar(direction),
+  (event) => currentScreen !== "calendar" || shotMode || Boolean(event.target.closest("dialog"))
+);
 
 // swipe a lesson row: right = done, left = cancel
+let rowWheelLock = false;
+let rowWheelIdle = null;
 function attachRowSwipe(wrap, row, lesson) {
   const THRESHOLD = 90;
   let startX = 0;
@@ -2314,6 +2359,50 @@ function attachRowSwipe(wrap, row, lesson) {
   }
   row.addEventListener("pointerup", finish);
   row.addEventListener("pointercancel", finish);
+
+  // trackpad: two fingers sideways over the row
+  let wheelSum = 0;
+  let wheelTimer = null;
+  row.addEventListener("wheel", (event) => {
+    const dx = event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX;
+    const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+    event.preventDefault();
+
+    // the list is redrawn after an action, so the lock lives outside the row:
+    // the momentum tail of one gesture must not act on the new row
+    clearTimeout(rowWheelIdle);
+    rowWheelIdle = setTimeout(() => { rowWheelLock = false; }, 170);
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      wheelSum = 0;
+      row.style.transition = "";
+      row.style.transform = "";
+      wrap.classList.remove("armed");
+      delete wrap.dataset.side;
+    }, 170);
+    if (rowWheelLock) return;
+
+    wheelSum = Math.max(-150, Math.min(150, wheelSum - dx));   // fingers right = positive
+    row.style.transition = "none";
+    row.style.transform = `translateX(${wheelSum}px)`;
+    wrap.dataset.side = wheelSum > 0 ? "right" : "left";
+    wrap.classList.toggle("armed", Math.abs(wheelSum) > THRESHOLD);
+
+    if (Math.abs(wheelSum) > THRESHOLD) {
+      rowWheelLock = true;
+      const rightSwipe = wheelSum > 0;
+      wrap.dataset.swiped = "1";
+      setTimeout(() => { delete wrap.dataset.swiped; }, 400);
+      if (rightSwipe) {
+        if (lesson.status === "done") changeLessonStatus(lesson, "planned", "Урок повернуто в заплановані");
+        else changeLessonStatus(lesson, "done", "Урок позначено проведеним");
+      } else {
+        if (lesson.status === "cancelled") changeLessonStatus(lesson, "planned", "Урок повернуто в заплановані");
+        else changeLessonStatus(lesson, "cancelled", "Урок скасовано");
+      }
+    }
+  }, { passive: false });
 }
 
 // dialogs as bottom sheets: animated close, backdrop tap, drag the handle down
