@@ -2090,11 +2090,13 @@ function enterShotMode() {
   shotMode = true;
   document.body.classList.add("shot-mode");
   window.scrollTo(0, 0);
+  updateCat();
 }
 
 function exitShotMode() {
   shotMode = false;
   document.body.classList.remove("shot-mode");
+  updateCat();
 }
 
 document.getElementById("list-shot").addEventListener("click", enterShotMode);
@@ -2145,6 +2147,204 @@ themeButtons.forEach((button) => {
 });
 lightQuery.addEventListener("change", applyTheme);
 applyTheme();
+
+// ---------- Cat mascot ----------
+
+const CAT_KEY = "kotyk-cat";
+const catLayer = document.getElementById("cat-layer");
+const catActor = document.getElementById("cat-actor");
+const catHop = document.getElementById("cat-hop");
+const catFlip = document.getElementById("cat-flip");
+const catSvg = document.getElementById("cat-mascot");
+const catBall = document.getElementById("cat-ball");
+const catModeButtons = document.querySelectorAll("#cat-mode .seg");
+
+// what the cat does next (weights), and for how long (ms)
+const CAT_PLAN = {
+  walk: [["walk", 3], ["sit", 3], ["run", 1.2], ["play", 1.3]],
+  run: [["walk", 3], ["sit", 1]],
+  sit: [["lick", 3], ["wash", 3], ["walk", 3], ["sleep", 0.8]],
+  lick: [["sit", 2], ["walk", 3]],
+  wash: [["sit", 2], ["walk", 3]],
+  play: [["walk", 1]],
+  sleep: [["walk", 1]],
+};
+const CAT_DURATION = {
+  walk: [4000, 9000],
+  run: [1800, 3200],
+  sit: [2500, 4500],
+  lick: [3200, 5200],
+  wash: [3200, 5200],
+  play: [3400, 3400],
+  sleep: [6000, 11000],
+};
+
+const cat = { x: 12, dir: 1, state: "sit", speed: 0, raf: null, last: 0, timer: null, running: false };
+let catMode = "front";
+
+function catWidth() {
+  return isDesktop() ? 150 : 112;
+}
+
+function catBounds() {
+  const min = isDesktop() ? 262 : 6;
+  return { min, max: Math.max(min, window.innerWidth - catWidth() - 6) };
+}
+
+function placeCat() {
+  catActor.style.transform = `translateX(${Math.round(cat.x)}px)`;
+  catFlip.style.transform = cat.dir < 0 ? "scaleX(-1)" : "";
+}
+
+function setCatPose(pose, speed = "walk") {
+  catSvg.dataset.pose = pose;
+  catSvg.dataset.speed = speed;
+  catActor.dataset.pose = pose;
+}
+
+function weightedPick(list) {
+  const total = list.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = Math.random() * total;
+  for (const [name, weight] of list) {
+    roll -= weight;
+    if (roll <= 0) return name;
+  }
+  return list[0][0];
+}
+
+function catTick(now) {
+  const seconds = Math.min(0.05, (now - cat.last) / 1000);
+  cat.last = now;
+  const { min, max } = catBounds();
+  cat.x += cat.dir * cat.speed * seconds;
+  if (cat.x <= min) {
+    cat.x = min;
+    cat.dir = 1;
+  } else if (cat.x >= max) {
+    cat.x = max;
+    cat.dir = -1;
+  }
+  placeCat();
+  cat.raf = requestAnimationFrame(catTick);
+}
+
+function startCatMoving() {
+  if (cat.raf) return;
+  cat.last = performance.now();
+  cat.raf = requestAnimationFrame(catTick);
+}
+
+function stopCatMoving() {
+  if (cat.raf) cancelAnimationFrame(cat.raf);
+  cat.raf = null;
+}
+
+function resetCatProps() {
+  catHop.classList.remove("hopping");
+  catBall.classList.remove("show", "roll");
+}
+
+// the cat chases a ball of yarn, crouches, pounces and the ball rolls away
+function catPlaySequence() {
+  const { min, max } = catBounds();
+  const room = cat.dir > 0 ? max - cat.x : cat.x - min;
+  if (room < 190) cat.dir *= -1;
+  const width = catWidth();
+  const ballX = cat.dir > 0 ? cat.x + width + 26 : cat.x - 26 - 22;
+
+  catBall.classList.remove("roll");
+  catBall.style.left = `${Math.max(0, ballX)}px`;
+  catBall.classList.add("show");
+  setCatPose("play", "walk");
+
+  setTimeout(() => {
+    if (cat.state !== "play" || !cat.running) return;
+    setCatPose("walk", "run");
+    catHop.classList.add("hopping");
+    catBall.style.setProperty("--roll", `${cat.dir * 90}px`);
+    catBall.style.setProperty("--spin", `${cat.dir * 520}deg`);
+    catBall.classList.add("roll");
+    setTimeout(() => {
+      if (cat.state !== "play" || !cat.running) return;
+      catHop.classList.remove("hopping");
+      const { min: lo, max: hi } = catBounds();
+      cat.x = Math.max(lo, Math.min(hi, cat.x + cat.dir * 50));
+      placeCat();
+      setCatPose("sit");
+    }, 570);
+  }, 1700);
+  return CAT_DURATION.play[0];
+}
+
+function startCatState(name) {
+  clearTimeout(cat.timer);
+  resetCatProps();
+  cat.state = name;
+  const [shortest, longest] = CAT_DURATION[name];
+  let duration = shortest + Math.random() * (longest - shortest);
+
+  if (name === "walk" || name === "run") {
+    if (name === "walk" && Math.random() < 0.35) cat.dir *= -1;
+    setCatPose("walk", name);
+    cat.speed = name === "run" ? 105 : 34;
+    startCatMoving();
+  } else {
+    stopCatMoving();
+    if (name === "sleep") cat.dir = 1;
+    if (name === "play") duration = catPlaySequence();
+    else setCatPose(name);
+  }
+  placeCat();
+  cat.timer = setTimeout(() => startCatState(weightedPick(CAT_PLAN[name])), duration);
+}
+
+function updateCat() {
+  const active = catMode !== "off" && motionOn() && !document.hidden && !shotMode;
+  if (active && !cat.running) {
+    cat.running = true;
+    const { min, max } = catBounds();
+    cat.x = Math.max(min, Math.min(max, cat.x));
+    startCatState(cat.state === "play" ? "sit" : cat.state);
+  } else if (!active && cat.running) {
+    cat.running = false;
+    clearTimeout(cat.timer);
+    stopCatMoving();
+    resetCatProps();
+  }
+}
+
+function applyCatMode() {
+  let stored = null;
+  try {
+    stored = localStorage.getItem(CAT_KEY);
+  } catch {
+    stored = null;
+  }
+  catMode = stored === "off" || stored === "back" || stored === "front" ? stored : "front";
+  document.documentElement.dataset.cat = catMode;
+  catModeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.catMode === catMode);
+  });
+  updateCat();
+}
+
+catModeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(CAT_KEY, button.dataset.catMode);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
+    applyCatMode();
+  });
+});
+document.addEventListener("visibilitychange", updateCat);
+window.addEventListener("resize", () => {
+  const { min, max } = catBounds();
+  cat.x = Math.max(min, Math.min(max, cat.x));
+  placeCat();
+});
+applyCatMode();
 
 // ---------- Motion: swipes, sheets, toast, count-up ----------
 
@@ -2495,6 +2695,7 @@ function applyMotion() {
   motionButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.motionMode === (on ? "on" : "off"));
   });
+  updateCat();
 }
 
 motionButtons.forEach((button) => {

@@ -53,6 +53,114 @@
     <svg class="splash-cat"><use href="#cat"/></svg>
   </div>
 
+  <div class="cat-layer" id="cat-layer" aria-hidden="true">
+    <div class="cat-ball" id="cat-ball">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4,8 C9,12 15,12 20,8 M3,14 C9,18 15,18 21,14 M8,3 C11,8 11,16 8,21"/></svg>
+    </div>
+    <div class="cat-actor" id="cat-actor" data-pose="walk">
+      <div class="cat-hop" id="cat-hop"><div class="cat-flip" id="cat-flip">
+<svg class="cat" id="cat-mascot" viewBox="0 0 200 130" data-pose="walk" data-speed="walk" aria-hidden="true">
+  <!-- walk / run -->
+  <g class="pose pose-walk">
+    <ellipse cx="82" cy="119.5" rx="52" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-walk" style="transform-origin:44px 68px"><path class="ln" d="M42,68 C26,68 15,54 21,41 C25,33 34,36 32,42 C30.5,46.5 25,45 26,41.5"/></g>
+    <g class="leg lg-a far" style="transform-origin:58px 83px"><path class="ln" d="M58,83 C59,93 57,105 58,117 l6.5,0.8"/></g><g class="leg lg-b far" style="transform-origin:119px 78px"><path class="ln" d="M119,78 C120,88 118,100 119,112 l6.5,0.8"/></g>
+    <g class="bodyg">
+      <path class="ln" d="M40,69 C38,58 50,53 68,53 C84,53 98,55 108,51 C114,48.5 119,46 122,43.5"/>
+      <path class="ln" d="M40,69 C42,81 56,88 74,88 C91,88 107,86 116,79 C121,74.5 124,66 127,56"/>
+      <g class="head-anim h-walk" style="transform-origin:130px 48px"><g transform="translate(134,42) rotate(0)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+    </g>
+    <g class="leg lg-b" style="transform-origin:70px 84px"><path class="ln" d="M70,84 C71,94 69,106 70,118 l6.5,0.8"/></g><g class="leg lg-a" style="transform-origin:108px 80px"><path class="ln" d="M108,80 C109,90 107,102 108,114 l6.5,0.8"/></g>
+  </g>
+  
+  <g class="pose pose-sit">
+    <ellipse cx="78" cy="119.5" rx="46" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sit" style="transform-origin:64px 114px"><path class="ln" d="M64,116 C44,118 26,118 16,113 C7,108 11,98 19,99.5 C25,101 24,108 18.5,107.5"/></g>
+    
+      <path class="ln" d="M100,52 C90,64 80,76 72,86 C62,97 56,108 61,113.5 C65,117.5 80,118 112,118"/>
+      <path class="ln" d="M117,56 C122,68 121,82 119,94 L118,117 l6.5,0.8"/>
+    <path class="ln far" d="M110,96 L109.5,117 l6,0.8"/>
+    
+    <g class="head-anim h-sit" style="transform-origin:113px 48px"><g transform="translate(113,40) rotate(-4)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  
+  <g class="pose pose-lick">
+    <ellipse cx="78" cy="119.5" rx="46" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sit" style="transform-origin:64px 114px"><path class="ln" d="M64,116 C44,118 26,118 16,113 C7,108 11,98 19,99.5 C25,101 24,108 18.5,107.5"/></g>
+    
+      <path class="ln" d="M100,52 C90,64 80,76 72,86 C62,97 56,108 61,113.5 C65,117.5 80,118 112,118"/>
+      <path class="ln" d="M117,56 C122,68 121,82 119,94 L118,117 l6.5,0.8"/>
+    <path class="ln far" d="M110,96 L109.5,117 l6,0.8"/>
+    <g class="lick-arm" style="transform-origin:112px 92px"><path class="ln" d="M112,94 C124,92 130,78 127,64 C126,60 130,58 132,61"/></g>
+    <g class="head-anim h-lick" style="transform-origin:114px 56px"><g transform="translate(118,48) rotate(14)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <path class="ln thin" d="M-2.6,-1.5 Q-0.2,1 2.2,-1.5 M7.4,-1.5 Q9.8,1 12.2,-1.5"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  
+  <g class="pose pose-wash">
+    <ellipse cx="78" cy="119.5" rx="46" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sit" style="transform-origin:64px 114px"><path class="ln" d="M64,116 C44,118 26,118 16,113 C7,108 11,98 19,99.5 C25,101 24,108 18.5,107.5"/></g>
+    
+      <path class="ln" d="M100,52 C90,64 80,76 72,86 C62,97 56,108 61,113.5 C65,117.5 80,118 112,118"/>
+      <path class="ln" d="M117,56 C122,68 121,82 119,94 L118,117 l6.5,0.8"/>
+    <path class="ln far" d="M110,96 L109.5,117 l6,0.8"/>
+    <g class="wash-arm" style="transform-origin:110px 92px"><path class="ln" d="M110,94 C118,84 122,66 121,50 C121,46 125,45 126,49"/></g>
+    <g class="head-anim h-wash" style="transform-origin:113px 50px"><g transform="translate(113,41) rotate(-6)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <path class="ln thin" d="M-2.6,-1.5 Q-0.2,1 2.2,-1.5 M7.4,-1.5 Q9.8,1 12.2,-1.5"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  <!-- play: crouch, rear up, tail swishing -->
+  <g class="pose pose-play">
+    <ellipse cx="88" cy="119.5" rx="54" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-play" style="transform-origin:42px 62px"><path class="ln" d="M42,62 C24,60 15,44 22,31 C26,24 35,27 33,33 C31.5,37.5 26,36 27,32.5"/></g>
+    <g class="wiggle" style="transform-origin:58px 96px">
+      <path class="ln far" d="M50,84 L47,117 l6.5,0.8"/>
+      <path class="ln" d="M40,64 C40,54 52,52 66,60 C84,70 104,82 116,92 C124,99 118,106 108,104 C92,102 70,96 54,86 C44,80 40,72 40,64 Z"/>
+      <path class="ln" d="M62,92 C63,100 61,108 62,117 l6.5,0.8"/>
+    </g>
+    <path class="ln" d="M112,100 C122,104 132,108 142,114 l6.5,0.8"/>
+    <path class="ln far" d="M118,98 C128,100 138,104 148,108 l6,1"/>
+    <g class="head-anim h-play" style="transform-origin:134px 96px"><g transform="translate(138,92) rotate(16)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  <!-- sleep: a round loaf, closed eyes -->
+  <g class="pose pose-sleep">
+    <ellipse cx="90" cy="119.5" rx="56" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sleep" style="transform-origin:36px 112px"><path class="ln" d="M36,114 C50,122 96,122 128,116 C134,115 136,111 132,109"/></g>
+    <g class="breathe" style="transform-origin:86px 116px"><path class="ln" d="M34,114 C32,92 52,78 84,78 C112,78 128,92 128,114"/></g>
+    <g class="head-anim h-sleep" style="transform-origin:126px 104px"><g transform="translate(126,98) rotate(10)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <path class="ln thin" d="M-2.6,-1.5 Q-0.2,1 2.2,-1.5 M7.4,-1.5 Q9.8,1 12.2,-1.5"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+</svg>
+      </div></div>
+      <span class="zzz z1">z</span><span class="zzz z2">z</span>
+    </div>
+  </div>
+
   <div class="app">
     <header class="top">
       <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
@@ -179,6 +287,12 @@
           <div class="segmented" id="motion-mode">
             <button class="seg" data-motion-mode="on">Увімкнені</button>
             <button class="seg" data-motion-mode="off">Вимкнені</button>
+          </div>
+          <h3 class="more-title spaced">Котик</h3>
+          <div class="segmented" id="cat-mode">
+            <button class="seg" data-cat-mode="off">Вимкнений</button>
+            <button class="seg" data-cat-mode="back">На фоні</button>
+            <button class="seg" data-cat-mode="front">Поверх</button>
           </div>
         </div>
         <div class="more-card desktop-only-block">

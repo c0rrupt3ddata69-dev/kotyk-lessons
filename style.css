@@ -1218,3 +1218,106 @@ html[data-motion="off"] .shot-hint { display: none !important; }
 
 /* trackpad: a two-finger sideways swipe must not navigate the browser back / forward */
 html, body { overscroll-behavior-x: none; }
+
+/* ================= Cat mascot (line art) ================= */
+
+.cat-layer {
+  --cat-line: #f4a3c4;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  height: 96px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.92;
+}
+html[data-theme="light"] .cat-layer { --cat-line: #b8286a; }
+html:not([data-cat]) .cat-layer,
+html[data-cat="off"] .cat-layer,
+html[data-motion="off"] .cat-layer,
+body.shot-mode .cat-layer { display: none; }
+html[data-cat="back"] .cat-layer { z-index: 0; }
+.app { position: relative; z-index: 1; }
+.tabbar { z-index: 20; }
+
+.cat-actor { position: absolute; left: 0; bottom: 0; width: var(--cat-w, 112px); will-change: transform; }
+.cat-hop.hopping { animation: cat-hop 0.56s cubic-bezier(0.3, 0.8, 0.5, 1) both; }
+@keyframes cat-hop {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(26px, -32px); }
+  100% { transform: translate(50px, 0); }
+}
+.cat-ball { position: absolute; bottom: 4px; width: 22px; height: 22px; opacity: 0; }
+.cat-ball svg { display: block; fill: none; stroke: var(--cat-line); stroke-width: 1.6; stroke-linecap: round; }
+.cat-ball.show { opacity: 1; }
+.cat-ball.roll { animation: ball-roll 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+@keyframes ball-roll {
+  from { opacity: 1; transform: translateX(0) rotate(0); }
+  to { opacity: 0; transform: translateX(var(--roll, 90px)) rotate(var(--spin, 520deg)); }
+}
+.zzz {
+  display: none;
+  position: absolute;
+  left: 66%;
+  top: 6%;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--cat-line);
+}
+.zzz.z2 { left: 76%; top: -4%; font-size: 10px; animation-delay: 1.3s; }
+.cat-actor[data-pose="sleep"] .zzz { display: block; animation: zzz 2.8s ease-in-out infinite; }
+@keyframes zzz { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+@media (min-width: 900px) {
+  .cat-layer { bottom: 6px; }
+  .cat-actor { --cat-w: 150px; }
+}
+
+.cat { display: block; width: 100%; height: auto; overflow: visible; }
+.cat .ln { fill: none; stroke: var(--cat-line); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.cat .ln.thin { stroke-width: 1.6; }
+.cat .far { opacity: 0.5; }
+.cat .dot { fill: var(--cat-line); stroke: none; }
+.cat .pose { display: none; }
+.cat[data-pose="walk"] .pose-walk,
+.cat[data-pose="sit"] .pose-sit,
+.cat[data-pose="lick"] .pose-lick,
+.cat[data-pose="wash"] .pose-wash,
+.cat[data-pose="play"] .pose-play,
+.cat[data-pose="sleep"] .pose-sleep { display: inline; }
+.cat g { transform-box: view-box; }
+
+.cat[data-pose="walk"] .lg-a { animation: leg-swing var(--step, 0.74s) ease-in-out infinite; }
+.cat[data-pose="walk"] .lg-b { animation: leg-swing var(--step, 0.74s) ease-in-out infinite; animation-delay: calc(var(--step, 0.74s) / -2); }
+.cat[data-pose="walk"] .bodyg { animation: bob calc(var(--step, 0.74s) / 2) ease-in-out infinite; }
+.cat[data-pose="walk"] .t-walk { animation: tail-wave 1.2s ease-in-out infinite; }
+.cat[data-pose="walk"] .h-walk { animation: head-bob var(--step, 0.74s) ease-in-out infinite; }
+.cat[data-speed="run"] { --step: 0.36s; }
+@keyframes leg-swing { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4px); } }
+@keyframes tail-wave { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes head-bob { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+.cat .t-sit { animation: tail-sit 2.6s ease-in-out infinite; }
+@keyframes tail-sit { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3.5deg); } }
+.cat[data-pose="sit"] .h-sit { animation: look 4s ease-in-out infinite; }
+@keyframes look { 0%, 30% { transform: rotate(0); } 42%, 62% { transform: rotate(-6deg); } 78%, 100% { transform: rotate(3deg); } }
+.cat[data-pose="lick"] .h-lick { animation: lick-head 0.9s ease-in-out infinite; }
+@keyframes lick-head { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(7deg) translateY(2px); } }
+.cat[data-pose="lick"] .lick-arm { animation: lick-arm 0.9s ease-in-out infinite; }
+@keyframes lick-arm { 0%, 100% { transform: rotate(1deg); } 50% { transform: rotate(-3deg); } }
+.cat[data-pose="wash"] .h-wash { animation: wash-head 1.2s ease-in-out infinite; }
+@keyframes wash-head { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+.cat[data-pose="wash"] .wash-arm { animation: wash-arm 1.2s ease-in-out infinite; }
+@keyframes wash-arm { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(18deg); } }
+
+.cat[data-pose="play"] .wiggle { animation: wiggle 0.28s ease-in-out infinite; }
+@keyframes wiggle { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.cat[data-pose="play"] .t-play { animation: tail-swish 0.5s ease-in-out infinite; }
+@keyframes tail-swish { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(16deg); } }
+.cat[data-pose="play"] .h-play { animation: stalk 1.4s ease-in-out infinite; }
+@keyframes stalk { 0%, 100% { transform: translateX(0) rotate(0); } 50% { transform: translateX(1.5px) rotate(3deg); } }
+.cat[data-pose="sleep"] .breathe { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.05); } }
+.cat[data-pose="sleep"] .t-sleep { animation: tail-sit 3.6s ease-in-out infinite; }
