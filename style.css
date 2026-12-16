@@ -1321,3 +1321,9 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
 .cat[data-pose="sleep"] .breathe { animation: breathe 3.2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.05); } }
 .cat[data-pose="sleep"] .t-sleep { animation: tail-sit 3.6s ease-in-out infinite; }
+
+/* ---- layout stability: no sideways scrollbar during slides, no sideways shift when a scrollbar appears ---- */
+html { overflow-x: hidden; scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) {
+  @media (min-width: 900px) { html { overflow-y: scroll; } }
+}

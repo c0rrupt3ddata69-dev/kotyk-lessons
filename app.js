@@ -42,6 +42,7 @@ moreButton.addEventListener("click", () => {
 
 const TAB_ORDER = ["calendar", "lessons", "students", "finance"];
 let currentScreen = "calendar";
+const scrollMemory = {};   // scroll position of every tab, so that switching tabs does not jump
 const tabIndicator = document.getElementById("tab-indicator");
 
 function motionOn() {
@@ -62,9 +63,17 @@ function updateTabIndicator() {
     : `translateX(${active.offsetLeft}px)`;
 }
 
+function moveIndicatorInstantly() {
+  tabIndicator.style.transition = "none";
+  updateTabIndicator();
+  void tabIndicator.offsetWidth;
+  tabIndicator.style.transition = "";
+}
+
 function showScreen(name) {
   const previous = currentScreen;
   currentScreen = name;
+  if (name !== previous) scrollMemory[previous] = window.scrollY;
 
   moreButton.classList.toggle("active", name === "more");
   screens.forEach((screen) => {
@@ -74,6 +83,7 @@ function showScreen(name) {
     tab.classList.toggle("active", tab.dataset.screen === name);
   });
   updateTabIndicator();
+  if (name !== previous) window.scrollTo(0, scrollMemory[name] || 0);
 
   if (name !== previous && motionOn()) {
     const fromIndex = TAB_ORDER.indexOf(previous);
@@ -2738,11 +2748,12 @@ if (navigator.storage && navigator.storage.persist) {
 desktopQuery.addEventListener("change", () => {
   HOUR_PX = computeHourPx();
   renderCalendar();
-  updateTabIndicator();
+  moveIndicatorInstantly();
 });
 
 let resizeTimer = null;
 window.addEventListener("resize", () => {
+  moveIndicatorInstantly();
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const next = computeHourPx();
@@ -2750,7 +2761,7 @@ window.addEventListener("resize", () => {
       HOUR_PX = next;
       renderCalendar();
     }
-    updateTabIndicator();
+    moveIndicatorInstantly();
   }, 120);
 });
 
@@ -2782,7 +2793,6 @@ document.addEventListener("keydown", (event) => {
 
 loadAll();
 updateTabIndicator();
-window.addEventListener("resize", updateTabIndicator);
 window.addEventListener("load", updateTabIndicator);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabIndicator);
 
