@@ -1755,6 +1755,9 @@ function formatFullDate(isoText) {
   return `${day}.${month}.${year}`;
 }
 
+const BANNER_DISMISS_KEY = "kotyk-backup-banner-dismissed";
+const backupBanner = document.getElementById("backup-banner");
+
 function renderMore() {
   const hasData = students.length + groups.length + lessons.length + payments.length > 0;
   const last = getLastBackup();
@@ -1773,6 +1776,18 @@ function renderMore() {
   const moreTabItem = document.querySelector('.tab[data-screen="more"]');
   if (moreTabItem) moreTabItem.classList.toggle("alert", hasData && stale);
 
+  // Backup reminder banner: show while the backup is stale; closing it
+  // snoozes the reminder for another STALE_DAYS.
+  let dismissedAt = null;
+  try {
+    dismissedAt = localStorage.getItem(BANNER_DISMISS_KEY);
+  } catch {
+    // storage unavailable: the banner will simply stay on
+  }
+  const snoozedLong = !dismissedAt ||
+    Date.now() - new Date(dismissedAt).getTime() > STALE_DAYS * 86400000;
+  if (backupBanner) backupBanner.hidden = !(hasData && stale && snoozedLong);
+
   dataSummary.textContent =
     `У застосунку: учнів ${students.length} · груп ${groups.length} · ` +
     `уроків ${lessons.length} · оплат ${payments.length}`;
@@ -1790,9 +1805,30 @@ async function exportBackup() {
       await navigator.share({ files: [file], title: "Kotyk Lessons: резервна копія" });
       setLastBackup();
       renderMore();
+      showToast("Копію збережено ✓");
       return;
     } catch (error) {
       if (error.name === "AbortError") return; // the user closed the share sheet
+    }
+  }
+
+  // On desktop, prefer the native "Save as…" dialog so the user sees where the file goes
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description: "JSON", accept: { "application/json": [".json"] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(json);
+      await writable.close();
+      setLastBackup();
+      renderMore();
+      showToast("Копію збережено ✓");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return; // the user cancelled the dialog
+      // otherwise fall through to the plain download below
     }
   }
 
@@ -1807,6 +1843,7 @@ async function exportBackup() {
 
   setLastBackup();
   renderMore();
+  showToast(`Копію збережено: ${fileName}`);
 }
 
 async function importBackup(file) {
@@ -1846,6 +1883,15 @@ async function importBackup(file) {
 }
 
 document.getElementById("export-btn").addEventListener("click", exportBackup);
+document.getElementById("backup-banner-save").addEventListener("click", exportBackup);
+document.getElementById("backup-banner-close").addEventListener("click", () => {
+  try {
+    localStorage.setItem(BANNER_DISMISS_KEY, new Date().toISOString());
+  } catch {
+    // storage unavailable: hide for this session only
+  }
+  if (backupBanner) backupBanner.hidden = true;
+});
 document.getElementById("import-btn").addEventListener("click", () => importInput.click());
 importInput.addEventListener("change", async () => {
   const file = importInput.files[0];
@@ -2731,8 +2777,23 @@ if (splash) {
 
 // ---------- Start ----------
 
+// Ask for persistent storage once (protects IndexedDB from eviction).
+// The result is remembered so the permission prompt is never repeated.
 if (navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist();
+  try {
+    if (localStorage.getItem("kotyk-persist-asked") !== "1") {
+      localStorage.setItem("kotyk-persist-asked", "1");
+      navigator.storage.persist().then((granted) => {
+        try {
+          localStorage.setItem("kotyk-persist-granted", granted ? "1" : "0");
+        } catch {
+          // storage unavailable: nothing to record
+        }
+      });
+    }
+  } catch {
+    // storage unavailable: skip persistence request
+  }
 }
 
 desktopQuery.addEventListener("change", () => {

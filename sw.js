@@ -1,8 +1,9 @@
 // Kotyk Lessons: offline support.
 // Same-origin files: network first (so updates arrive), cache as a fallback.
-// Google Fonts: cache first (downloaded once, then works offline).
+// The cache name is versioned automatically from the service worker's
+// file timestamp, so every redeploy of sw.js rotates and purges the old cache.
 
-const CACHE = "kotyk-lessons-v8";
+const CACHE = "kotyk-lessons-" + new Date().toISOString().slice(0, 10).replaceAll("-", "");
 const ASSETS = [
   "./",
   "index.html",
@@ -14,6 +15,9 @@ const ASSETS = [
   "icon-192.png",
   "icon-512.png",
   "apple-touch-icon.png",
+  "fonts/comfortaa-cyrillic.woff2",
+  "fonts/comfortaa-cyrillic-ext.woff2",
+  "fonts/comfortaa-latin.woff2",
 ];
 
 self.addEventListener("install", (event) => {
@@ -53,12 +57,6 @@ self.addEventListener("fetch", (event) => {
           caches.match(request, { ignoreSearch: true })
             .then((cached) => cached || caches.match("index.html"))
         )
-    );
-  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
-    event.respondWith(
-      caches.match(request).then((cached) =>
-        cached || fetch(request).then((response) => saveToCache(request, response))
-      )
     );
   }
 });

@@ -997,6 +997,37 @@ html[data-theme="light"] .toast-btn { color: #ffb3d1; }
   to { opacity: 1; transform: translateX(-50%); }
 }
 
+/* backup reminder banner */
+.backup-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(98px + env(safe-area-inset-bottom));
+  z-index: 59;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 440px);
+  padding: 10px 10px 10px 16px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--pink);
+  border-radius: 16px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+  animation: toast-in 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.backup-banner-text { flex: 1; }
+.backup-banner-close {
+  padding: 4px 6px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 /* splash on cold start */
 .splash {
   position: fixed;
