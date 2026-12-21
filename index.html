@@ -16,6 +16,8 @@
         var light = mode === "light" ||
           (mode === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", light ? "#c93573" : "#0f0f11");
         var storedMotion = localStorage.getItem("kotyk-motion");
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var motionOn = storedMotion ? storedMotion === "on" : !reduce;
@@ -31,6 +33,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
   <style>
     /* Self-hosted Comfortaa (variable font, one file per subset) */
     @font-face {
@@ -475,6 +478,11 @@
               <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
             </button>
           </div>
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="lessons-search" placeholder="Пошук уроку, учня, дати..." autocomplete="off">
+            <button type="button" class="search-clear" id="lessons-search-clear" aria-label="Очистити пошук" hidden>×</button>
+          </div>
           <div class="chips" id="list-statuses">
             <button class="chip active" data-status="done">Проведені</button>
             <button class="chip" data-status="planned">Заплановані</button>
@@ -495,6 +503,22 @@
         <div class="segmented" id="students-mode">
           <button class="seg active" data-mode="students">Учні</button>
           <button class="seg" data-mode="groups">Групи</button>
+        </div>
+        <div class="students-filters">
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="students-search" placeholder="Пошук за ім'ям, телефоном, рівнем..." autocomplete="off">
+            <button type="button" class="search-clear" id="students-search-clear" aria-label="Очистити пошук" hidden>×</button>
+          </div>
+          <div class="chips level-chips" id="students-level-filter">
+            <button type="button" class="chip active" data-level="all">Усі</button>
+            <button type="button" class="chip" data-level="A1">A1</button>
+            <button type="button" class="chip" data-level="A2">A2</button>
+            <button type="button" class="chip" data-level="B1">B1</button>
+            <button type="button" class="chip" data-level="B2">B2</button>
+            <button type="button" class="chip" data-level="C1">C1</button>
+            <button type="button" class="chip" data-level="C2">C2</button>
+          </div>
         </div>
         <div class="list" id="students-list"></div>
       </section>
@@ -547,10 +571,25 @@
             <button class="seg" data-garland-mode="on">Увімкнено</button>
             <button class="seg" data-garland-mode="off">Вимкнено</button>
           </div>
+          <h3 class="more-title spaced">Робочі години календаря</h3>
+          <div class="field-row hours-row">
+            <label class="field">Початок
+              <select id="cal-start-select"></select>
+            </label>
+            <label class="field">Кінець
+              <select id="cal-end-select"></select>
+            </label>
+          </div>
+          <p class="more-text hours-hint" id="cal-hours-hint">Уроки поза цим діапазоном зберігаються, але не показуються в сітці.</p>
         </div>
         <div class="more-card desktop-only-block">
           <h3 class="more-title">Гарячі клавіші</h3>
           <p class="more-text">← → : попередній або наступний період · T : сьогодні · N : новий урок · 1 : місяць · 2 : тиждень · Esc : закрити</p>
+        </div>
+        <div class="more-card">
+          <h3 class="more-title">Відпустка / канікули</h3>
+          <p class="more-text">Швидко скасувати або перенести всі заплановані уроки за вибрані дати. Проведені заняття залишаються без змін.</p>
+          <button class="btn ghost full" id="vacation-open-btn">Скасувати або перенести уроки</button>
         </div>
         <div class="more-card">
           <h3 class="more-title">Резервна копія</h3>
@@ -558,6 +597,8 @@
           <p class="backup-status" id="backup-status"></p>
           <button class="btn full" id="export-btn">Зберегти копію</button>
           <button class="btn ghost full" id="import-btn">Відновити з файлу</button>
+          <button class="btn ghost full" id="rollback-import-btn" hidden>Відкотити останнє відновлення</button>
+          <p class="more-text" id="rollback-status" hidden></p>
           <input type="file" id="import-file" accept=".json,application/json" hidden>
           <p class="more-text" id="data-summary"></p>
         </div>
@@ -778,6 +819,7 @@
         <button type="button" class="btn ghost" id="lesson-cancel-btn">Скасувати</button>
         <button type="submit" class="btn">Зберегти</button>
       </div>
+      <button type="button" class="btn ghost full" id="lesson-copy-btn" hidden>Скопіювати нагадування</button>
       <button type="button" class="btn ghost full" id="lesson-extend-btn" hidden>Продовжити серію ще на 3 місяці</button>
       <button type="button" class="btn ghost danger full" id="lesson-delete-btn" hidden>Видалити урок</button>
       <button type="button" class="btn ghost danger full" id="lesson-delete-future-btn" hidden>Видалити цей і наступні</button>
@@ -856,7 +898,55 @@
     </div>
   </dialog>
 
+  <dialog id="vacation-dialog" aria-labelledby="vacation-title">
+    <form id="vacation-form">
+      <h3 id="vacation-title" tabindex="-1">Відпустка / канікули</h3>
+
+      <div class="field-row">
+        <label class="field">З дати
+          <input name="vacFrom" type="date" required>
+        </label>
+        <label class="field">По дату
+          <input name="vacTo" type="date" required>
+        </label>
+      </div>
+
+      <div class="field">Дія
+        <div class="segmented" id="vacation-mode">
+          <button type="button" class="seg active" data-vac-mode="cancel">Скасувати</button>
+          <button type="button" class="seg" data-vac-mode="move">Перенести</button>
+        </div>
+      </div>
+
+      <div class="field" id="vacation-shift-wrap" hidden>
+        <label class="field">На скільки днів вперед
+          <input name="vacShift" type="number" inputmode="numeric" min="1" max="60" step="1" value="7">
+        </label>
+        <div class="chips vac-chips" id="vacation-shift-chips">
+          <button type="button" class="chip" data-days="1">+1 дн</button>
+          <button type="button" class="chip active" data-days="7">+7 дн</button>
+          <button type="button" class="chip" data-days="14">+14 дн</button>
+          <button type="button" class="chip" data-days="21">+21 дн</button>
+        </div>
+      </div>
+
+      <p class="vac-preview" id="vacation-preview"></p>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="vacation-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn" id="vacation-apply-btn">Застосувати</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="db.js"></script>
-  <script src="app.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/people.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/finance.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/vacation.js"></script>
+  <script src="js/settings.js"></script>
 </body>
 </html>

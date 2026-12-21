@@ -2,13 +2,20 @@
 // Same-origin files: network first (so updates arrive), cache as a fallback.
 // Bump the version by hand when old cached files have to be dropped.
 
-const CACHE = "kotyk-lessons-v3";
+const CACHE = "kotyk-lessons-v10";
 const ASSETS = [
   "./",
   "index.html",
   "style.css",
   "db.js",
-  "app.js",
+  "js/core.js",
+  "js/people.js",
+  "js/calendar.js",
+  "js/lessons.js",
+  "js/finance.js",
+  "js/backup.js",
+  "js/vacation.js",
+  "js/settings.js",
   "manifest.webmanifest",
   "icon.svg",
   "icon-192.png",
@@ -37,9 +44,13 @@ self.addEventListener("activate", (event) => {
 });
 
 function saveToCache(request, response) {
-  if (response && (response.status === 200 || response.type === "opaque")) {
+  if (response && response.status === 200 && response.type === "basic") {
     const copy = response.clone();
-    caches.open(CACHE).then((cache) => cache.put(request, copy));
+    caches.open(CACHE)
+      .then((cache) => cache.put(request, copy))
+      .catch(() => {
+        // ignore quota or transient cache errors
+      });
   }
   return response;
 }
@@ -55,8 +66,13 @@ self.addEventListener("fetch", (event) => {
         .then((response) => saveToCache(request, response))
         .catch(() =>
           caches.match(request, { ignoreSearch: true })
-            .then((cached) =>
-              cached || (request.mode === "navigate" ? caches.match("index.html") : Response.error()))
+            .then((cached) => {
+              if (cached) return cached;
+              if (request.mode === "navigate") {
+                return caches.match("index.html").then((page) => page || caches.match("./"));
+              }
+              return Response.error();
+            })
         )
     );
   }
