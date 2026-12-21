@@ -52,18 +52,24 @@ function motionOn() {
 let lastIndicatorX = null;
 let lastIndicatorY = null;
 let earAnimTimer = null;
+let earAnimRaf = null;
 let earIdleTimer = null;
 
 function playEarAnim(kind) {
   if (!tabIndicator || !motionOn() || document.body.classList.contains("shot-mode")) return;
   if (tabIndicator.style.opacity === "0") return;
   clearTimeout(earAnimTimer);
+  if (earAnimRaf !== null) cancelAnimationFrame(earAnimRaf);
   tabIndicator.removeAttribute("data-ear-anim");
-  void tabIndicator.offsetWidth; // restart keyframe reliably on rapid tab switches
-  tabIndicator.dataset.earAnim = kind;
-  earAnimTimer = setTimeout(() => {
-    tabIndicator.removeAttribute("data-ear-anim");
-  }, 820);
+  earAnimRaf = requestAnimationFrame(() => {
+    earAnimRaf = requestAnimationFrame(() => {
+      earAnimRaf = null;
+      tabIndicator.dataset.earAnim = kind;
+      earAnimTimer = setTimeout(() => {
+        tabIndicator.removeAttribute("data-ear-anim");
+      }, 820);
+    });
+  });
 }
 
 function scheduleEarTwitch() {
@@ -97,8 +103,8 @@ function updateTabIndicator() {
   tabIndicator.style.width = `${active.offsetWidth}px`;
   tabIndicator.style.height = isDesktop() ? `${active.offsetHeight}px` : "";
   tabIndicator.style.transform = isDesktop()
-    ? `translate(${nextX}px, ${nextY}px)`
-    : `translateX(${nextX}px)`;
+    ? `translate3d(${nextX}px, ${nextY}px, 0)`
+    : `translate3d(${nextX}px, 0, 0)`;
 
   if (lastIndicatorX !== null && (Math.abs(movedX) > 4 || Math.abs(movedY) > 4)) {
     if (isDesktop() && Math.abs(movedY) > Math.abs(movedX)) {
