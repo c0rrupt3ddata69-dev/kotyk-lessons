@@ -3030,3 +3030,9 @@ body.shot-mode .copy-msg-btn {
 
 
 
+
+/* backup banner: full width for its text, and room to scroll the last list item above it */
+.backup-banner { width: max-content; }
+body:not(.shot-mode):has(#backup-banner:not([hidden])) .app {
+  padding-bottom: calc(var(--nav-bottom) + 220px);
+}
