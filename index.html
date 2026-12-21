@@ -20,8 +20,11 @@
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var motionOn = storedMotion ? storedMotion === "on" : !reduce;
         document.documentElement.dataset.motion = motionOn ? "on" : "off";
+        var garland = localStorage.getItem("kotyk-garland");
+        document.documentElement.dataset.garland = garland === "off" ? "off" : "on";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
+        document.documentElement.dataset.garland = "on";
       }
     })();
   </script>
@@ -76,7 +79,172 @@
   </svg>
 
   <div class="splash" id="splash" aria-hidden="true">
-    <svg class="splash-cat"><use href="#cat"/></svg>
+    <div class="splash-scene">
+      <div class="splash-halo"></div>
+
+      <!-- Flying butterflies -->
+      <span class="splash-butterfly bf-1">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z" fill="url(#bfGrad1)"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z" fill="url(#bfGrad1)" opacity="0.88"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z" fill="url(#bfGrad1)"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z" fill="url(#bfGrad1)" opacity="0.88"/>
+          </g>
+          <rect x="19" y="11" width="2" height="12" rx="1" fill="#7a2a50" opacity="0.72"/>
+          <path d="M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4" stroke="#7a2a50" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+        </svg>
+      </span>
+      <span class="splash-butterfly bf-2">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z" fill="url(#bfGrad2)"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z" fill="url(#bfGrad2)" opacity="0.86"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z" fill="url(#bfGrad2)"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z" fill="url(#bfGrad2)" opacity="0.86"/>
+          </g>
+          <rect x="19" y="11" width="2" height="12" rx="1" fill="#5e3a88" opacity="0.72"/>
+          <path d="M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4" stroke="#5e3a88" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+        </svg>
+      </span>
+      <span class="splash-butterfly bf-3">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z" fill="url(#bfGrad3)"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z" fill="url(#bfGrad3)" opacity="0.88"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z" fill="url(#bfGrad3)"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z" fill="url(#bfGrad3)" opacity="0.88"/>
+          </g>
+          <rect x="19" y="11" width="2" height="12" rx="1" fill="#a24e3c" opacity="0.68"/>
+          <path d="M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4" stroke="#a24e3c" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+      </span>
+
+      <!-- Floating hearts -->
+      <span class="splash-heart sh-1"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-2"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-3"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-4"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-5"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-6"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+
+      <!-- Twinkling sparkles -->
+      <span class="splash-sparkle sp-1"></span>
+      <span class="splash-sparkle sp-2"></span>
+      <span class="splash-sparkle sp-3"></span>
+      <span class="splash-sparkle sp-4"></span>
+
+      <!-- Shared butterfly gradients -->
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <linearGradient id="bfGrad1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff8ec2"/>
+            <stop offset="100%" stop-color="#e55293"/>
+          </linearGradient>
+          <linearGradient id="bfGrad2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cfb5ff"/>
+            <stop offset="100%" stop-color="#9b72e8"/>
+          </linearGradient>
+          <linearGradient id="bfGrad3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffd59e"/>
+            <stop offset="100%" stop-color="#f79489"/>
+          </linearGradient>
+          <linearGradient id="splashHeadGrad" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stop-color="#ff8fc1"/>
+            <stop offset="55%" stop-color="#eb5d9b"/>
+            <stop offset="100%" stop-color="#cf3e7f"/>
+          </linearGradient>
+          <linearGradient id="splashInnerEar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe5f0"/>
+            <stop offset="100%" stop-color="#f7a9cb"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Hero animated cat face -->
+      <svg class="splash-cat-svg" viewBox="0 0 180 180" fill="none">
+        <g class="sc-head-group">
+          <!-- Left ear -->
+          <g class="sc-ear sc-ear-l">
+            <path d="M40 84 Q34 38 45 27 Q62 34 80 62 Z" fill="url(#splashHeadGrad)"/>
+            <path d="M49 75 Q46 47 51 40 Q62 46 72 64 Z" fill="url(#splashInnerEar)"/>
+          </g>
+          <!-- Right ear -->
+          <g class="sc-ear sc-ear-r">
+            <path d="M140 84 Q146 38 135 27 Q118 34 100 62 Z" fill="url(#splashHeadGrad)"/>
+            <path d="M131 75 Q134 47 129 40 Q118 46 108 64 Z" fill="url(#splashInnerEar)"/>
+          </g>
+
+          <!-- Head base -->
+          <ellipse cx="90" cy="102" rx="56" ry="49" fill="url(#splashHeadGrad)"/>
+          <!-- Soft glossy forehead highlight -->
+          <ellipse cx="76" cy="70" rx="22" ry="9" fill="#ffffff" opacity="0.22" transform="rotate(-12 76 70)"/>
+          <!-- Cream muzzle patch -->
+          <ellipse cx="90" cy="116" rx="26" ry="18" fill="#fff4f9" opacity="0.22"/>
+
+          <!-- Blush cheeks -->
+          <ellipse class="sc-cheek sc-cheek-l" cx="55" cy="113" rx="11" ry="6.5" fill="#ff9cc6"/>
+          <ellipse class="sc-cheek sc-cheek-r" cx="125" cy="113" rx="11" ry="6.5" fill="#ff9cc6"/>
+
+          <!-- Open expressive eyes -->
+          <g class="sc-eyes-open">
+            <g class="sc-eye sc-eye-l">
+              <ellipse cx="68" cy="99" rx="7.2" ry="9.5" fill="#231420"/>
+              <g class="sc-pupil">
+                <circle cx="65.6" cy="94.5" r="3" fill="#ffffff"/>
+                <circle cx="71" cy="102.5" r="1.4" fill="#ffd9ec"/>
+              </g>
+            </g>
+            <g class="sc-eye sc-eye-r">
+              <ellipse cx="112" cy="99" rx="7.2" ry="9.5" fill="#231420"/>
+              <g class="sc-pupil">
+                <circle cx="109.6" cy="94.5" r="3" fill="#ffffff"/>
+                <circle cx="115" cy="102.5" r="1.4" fill="#ffd9ec"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Happy smiling ^ ^ eyes -->
+          <g class="sc-eyes-happy">
+            <path d="M59 102 Q68 89 77 102" stroke="#231420" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M103 102 Q112 89 121 102" stroke="#231420" stroke-width="4.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Tiny nose -->
+          <g class="sc-nose">
+            <path d="M84 109 Q90 106 96 109 Q95 114 90 116.5 Q85 114 84 109 Z" fill="#2a1626"/>
+            <ellipse cx="88.5" cy="110" rx="2.2" ry="1" fill="#ffffff" opacity="0.45"/>
+          </g>
+
+          <!-- Mouth: sweet :3 transitioning to happy grin -->
+          <path class="sc-mouth sc-mouth-w" d="M90 116.5 Q84 126 76 121 M90 116.5 Q96 126 104 121" stroke="#2a1626" stroke-width="3" stroke-linecap="round"/>
+          <g class="sc-mouth-happy">
+            <path d="M85 120 Q90 130 95 120 Z" fill="#ff73a5"/>
+            <path d="M90 116.5 Q83 128 73 121 M90 116.5 Q97 128 107 121" stroke="#2a1626" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Whiskers -->
+          <g class="sc-whiskers sc-whiskers-l">
+            <path d="M44 108 Q26 104 12 100" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M43 115 Q25 115 10 117" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M45 122 Q29 126 15 133" stroke="#ffe4f0" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+          </g>
+          <g class="sc-whiskers sc-whiskers-r">
+            <path d="M136 108 Q154 104 168 100" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M137 115 Q155 115 170 117" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M135 122 Q151 126 165 133" stroke="#ffe4f0" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="splash-wordmark">Kotyk Lessons</div>
+    </div>
   </div>
 
   <div class="cat-layer" id="cat-layer" aria-hidden="true">
@@ -199,8 +367,47 @@
 
   <div class="app">
     <header class="top">
-      <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
-      <h1>Kotyk Lessons</h1>
+      <span class="logo-wrap">
+        <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
+        <svg class="santa-hat" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="hat-body" d="M 27 33 C 28 11, 41 3, 55 5 C 62 6, 68 10, 72 16 C 67 16, 63 18, 63 22 C 63 26, 67 30, 72 33 Z"/>
+          <path class="hat-fold" d="M 41 12 C 50 7, 61 8, 68 15 C 61 13, 53 14, 46 18 Z"/>
+          <path class="hat-highlight" d="M 33 25 C 34 14, 42 8, 50 8"/>
+          <g class="hat-pom-group">
+            <path class="hat-tail" d="M 62 8 C 70 7, 77 12, 80 21 C 74 20, 68 19, 63 18 Z"/>
+            <circle class="hat-pom" cx="81" cy="22" r="7.2"/>
+          </g>
+          <rect class="hat-brim" x="26" y="29" width="48" height="11" rx="5.5"/>
+          <circle class="hat-brim-puff" cx="34" cy="34.5" r="5.5"/>
+          <circle class="hat-brim-puff" cx="50" cy="33.8" r="6"/>
+          <circle class="hat-brim-puff" cx="66" cy="34.5" r="5.5"/>
+        </svg>
+        <svg class="logo-ears" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
+          <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
+          <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
+          <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+        </svg>
+      </span>
+      <h1 class="brand-title">
+        <span class="brand-text">Kotyk Lessons</span>
+        <span class="brand-snow" aria-hidden="true">
+          <svg class="snow-svg" viewBox="0 0 180 14" preserveAspectRatio="none">
+            <path class="snow-body" d="M0,10 C12,3 24,5 36,6 C48,7 58,2 72,4 C86,6 98,3 114,5 C128,7 140,2 154,4 C166,6 174,5 180,9 L180,14 L0,14 Z"/>
+            <path class="snow-shade" d="M0,11.5 C20,13.5 40,12 60,13 C82,14 106,12 132,13 C152,14 168,12.5 180,11.5 L180,14 L0,14 Z"/>
+            <path class="snow-shine" d="M10,7 C18,5 28,5.8 36,6.8 M62,4.4 C70,3.8 80,5 88,5.6 M136,4.2 C144,3.6 154,4.4 162,5.6"/>
+          </svg>
+          <span class="snow-garland">
+            <span class="g-bulb c1 d-s" style="--d:0s;--dur:2.4s"></span>
+            <span class="g-bulb c2 d-m" style="--d:0.65s;--dur:2.8s"></span>
+            <span class="g-bulb c3 d-l" style="--d:1.25s;--dur:2.2s"></span>
+            <span class="g-bulb c4 d-m" style="--d:0.35s;--dur:3.0s"></span>
+            <span class="g-bulb c5 d-s" style="--d:1.8s;--dur:2.5s"></span>
+            <span class="g-bulb c6 d-l" style="--d:0.95s;--dur:2.3s"></span>
+            <span class="g-bulb c2 d-m" style="--d:1.5s;--dur:2.7s"></span>
+          </span>
+        </span>
+      </h1>
       <button class="icon-btn" id="more-btn" aria-label="Копія та налаштування">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
       </button>
@@ -335,6 +542,11 @@
             <button class="seg" data-cat-mode="back">На фоні</button>
             <button class="seg" data-cat-mode="front">Поверх</button>
           </div>
+          <h3 class="more-title spaced">Святковий декор</h3>
+          <div class="segmented" id="garland-mode">
+            <button class="seg" data-garland-mode="on">Увімкнено</button>
+            <button class="seg" data-garland-mode="off">Вимкнено</button>
+          </div>
         </div>
         <div class="more-card desktop-only-block">
           <h3 class="more-title">Гарячі клавіші</h3>
@@ -359,10 +571,58 @@
     </div>
 
     <nav class="tabbar">
-      <span class="tab-indicator" id="tab-indicator"></span>
+      <span class="tab-indicator" id="tab-indicator">
+        <svg class="tab-ear left" viewBox="0 0 22 18" aria-hidden="true">
+          <path class="ear-outer" d="M2 18 C2 13, 3 5.5, 6.2 2.4 C7.7 0.9, 9.6 1.2, 11.4 3.4 L20.5 18 Z"/>
+          <path class="ear-inner" d="M6.2 15.6 C6.3 12.2, 6.8 8, 8.2 6.2 C9 5.3, 9.9 5.6, 10.8 7.2 L15.2 15.6 Z"/>
+        </svg>
+        <svg class="tab-ear right" viewBox="0 0 22 18" aria-hidden="true">
+          <path class="ear-outer" d="M20 18 C20 13, 19 5.5, 15.8 2.4 C14.3 0.9, 12.4 1.2, 10.6 3.4 L1.5 18 Z"/>
+          <path class="ear-inner" d="M15.8 15.6 C15.7 12.2, 15.2 8, 13.8 6.2 C13 5.3, 12.1 5.6, 11.2 7.2 L6.8 15.6 Z"/>
+        </svg>
+      </span>
       <div class="side-brand">
-        <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
-        <span>Kotyk Lessons</span>
+        <span class="logo-wrap">
+          <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
+          <svg class="santa-hat" viewBox="0 0 100 100" aria-hidden="true">
+            <path class="hat-body" d="M 27 33 C 28 11, 41 3, 55 5 C 62 6, 68 10, 72 16 C 67 16, 63 18, 63 22 C 63 26, 67 30, 72 33 Z"/>
+            <path class="hat-fold" d="M 41 12 C 50 7, 61 8, 68 15 C 61 13, 53 14, 46 18 Z"/>
+            <path class="hat-highlight" d="M 33 25 C 34 14, 42 8, 50 8"/>
+            <g class="hat-pom-group">
+              <path class="hat-tail" d="M 62 8 C 70 7, 77 12, 80 21 C 74 20, 68 19, 63 18 Z"/>
+              <circle class="hat-pom" cx="81" cy="22" r="7.2"/>
+            </g>
+            <rect class="hat-brim" x="26" y="29" width="48" height="11" rx="5.5"/>
+            <circle class="hat-brim-puff" cx="34" cy="34.5" r="5.5"/>
+            <circle class="hat-brim-puff" cx="50" cy="33.8" r="6"/>
+            <circle class="hat-brim-puff" cx="66" cy="34.5" r="5.5"/>
+          </svg>
+          <svg class="logo-ears" viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
+            <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
+            <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
+            <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+          </svg>
+        </span>
+        <span class="brand-title">
+          <span class="brand-text">Kotyk Lessons</span>
+          <span class="brand-snow" aria-hidden="true">
+            <svg class="snow-svg" viewBox="0 0 180 14" preserveAspectRatio="none">
+              <path class="snow-body" d="M0,10 C12,3 24,5 36,6 C48,7 58,2 72,4 C86,6 98,3 114,5 C128,7 140,2 154,4 C166,6 174,5 180,9 L180,14 L0,14 Z"/>
+              <path class="snow-shade" d="M0,11.5 C20,13.5 40,12 60,13 C82,14 106,12 132,13 C152,14 168,12.5 180,11.5 L180,14 L0,14 Z"/>
+              <path class="snow-shine" d="M10,7 C18,5 28,5.8 36,6.8 M62,4.4 C70,3.8 80,5 88,5.6 M136,4.2 C144,3.6 154,4.4 162,5.6"/>
+            </svg>
+            <span class="snow-garland">
+              <span class="g-bulb c1 d-s" style="--d:0s;--dur:2.4s"></span>
+              <span class="g-bulb c2 d-m" style="--d:0.65s;--dur:2.8s"></span>
+              <span class="g-bulb c3 d-l" style="--d:1.25s;--dur:2.2s"></span>
+              <span class="g-bulb c4 d-m" style="--d:0.35s;--dur:3.0s"></span>
+              <span class="g-bulb c5 d-s" style="--d:1.8s;--dur:2.5s"></span>
+              <span class="g-bulb c6 d-l" style="--d:0.95s;--dur:2.3s"></span>
+              <span class="g-bulb c2 d-m" style="--d:1.5s;--dur:2.7s"></span>
+            </span>
+          </span>
+        </span>
       </div>
       <button class="tab active" data-screen="calendar">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -386,7 +646,34 @@
         Ще
       </button>
       <button class="fab" id="fab" aria-label="Швидкі дії">
-        <svg aria-hidden="true"><use href="#cat"/></svg>
+        <svg class="fab-cat" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#ffffff)"/>
+          <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#ffffff)"/>
+          <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#ffd1e3)"/>
+          <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#ffd1e3)"/>
+          <ellipse cx="50" cy="58" rx="32" ry="28" style="fill:var(--w1,#ffffff)"/>
+          <ellipse class="cat-blush" cx="29" cy="64" rx="5.5" ry="3.2"/>
+          <ellipse class="cat-blush" cx="71" cy="64" rx="5.5" ry="3.2"/>
+          <g class="cat-eyes-open">
+            <g class="cat-eye left">
+              <ellipse cx="38" cy="56" rx="4" ry="5.5" style="fill:var(--eye,#2b1622)"/>
+              <circle cx="39.4" cy="53.8" r="1.45" fill="#ffffff"/>
+              <circle cx="36.9" cy="57.8" r="0.7" fill="#ffffff" opacity="0.75"/>
+            </g>
+            <g class="cat-eye right">
+              <ellipse cx="62" cy="56" rx="4" ry="5.5" style="fill:var(--eye,#2b1622)"/>
+              <circle cx="63.4" cy="53.8" r="1.45" fill="#ffffff"/>
+              <circle cx="60.9" cy="57.8" r="0.7" fill="#ffffff" opacity="0.75"/>
+            </g>
+          </g>
+          <g class="cat-eyes-happy" aria-hidden="true">
+            <path d="M32.5 57.5 Q38 51.5 43.5 57.5" fill="none" stroke-width="2.9" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
+            <path d="M56.5 57.5 Q62 51.5 67.5 57.5" fill="none" stroke-width="2.9" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
+          </g>
+          <polygon points="46,64 54,64 50,69" style="fill:var(--eye,#2b1622)"/>
+          <path d="M50 69 Q46 74 42 72 M50 69 Q54 74 58 72" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
+          <path d="M24 62 L6 58 M24 67 L7 70 M76 62 L94 58 M76 67 L93 70" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--w2,#ffd1e3)"/>
+        </svg>
         <span class="fab-label">Швидкі дії</span>
       </button>
     </nav>
@@ -556,6 +843,17 @@
       </div>
       <button type="button" class="btn ghost full" id="group-archive-btn" hidden>В архів</button>
     </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-body">
+      <h3 id="confirm-title" tabindex="-1">Підтвердження</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="form-actions confirm-actions">
+        <button type="button" class="btn ghost" id="confirm-cancel-btn">Скасувати</button>
+        <button type="button" class="btn" id="confirm-ok-btn">Добре</button>
+      </div>
+    </div>
   </dialog>
 
   <script src="db.js"></script>

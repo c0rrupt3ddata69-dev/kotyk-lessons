@@ -38,6 +38,7 @@ const moreButton = document.getElementById("more-btn");
 moreButton.addEventListener("click", () => {
   showScreen("more");
   quickMenu.classList.remove("open");
+  syncFabMood();
 });
 
 const TAB_ORDER = ["calendar", "lessons", "students", "finance"];
@@ -48,19 +49,112 @@ function motionOn() {
   return document.documentElement.dataset.motion !== "off";
 }
 
+let lastIndicatorX = null;
+let lastIndicatorY = null;
+let earAnimTimer = null;
+let earIdleTimer = null;
+
+function playEarAnim(kind) {
+  if (!tabIndicator || !motionOn() || document.body.classList.contains("shot-mode")) return;
+  if (tabIndicator.style.opacity === "0") return;
+  clearTimeout(earAnimTimer);
+  tabIndicator.removeAttribute("data-ear-anim");
+  void tabIndicator.offsetWidth; // restart keyframe reliably on rapid tab switches
+  tabIndicator.dataset.earAnim = kind;
+  earAnimTimer = setTimeout(() => {
+    tabIndicator.removeAttribute("data-ear-anim");
+  }, 820);
+}
+
+function scheduleEarTwitch() {
+  clearTimeout(earIdleTimer);
+  const waitMs = 3200 + Math.random() * 5200;
+  earIdleTimer = setTimeout(() => {
+    if (!document.hidden && motionOn() && !document.body.classList.contains("shot-mode") && !tabIndicator.dataset.earAnim) {
+      const roll = Math.random();
+      if (roll < 0.4) playEarAnim("twitch-left");
+      else if (roll < 0.8) playEarAnim("twitch-right");
+      else playEarAnim("twitch-both");
+    }
+    scheduleEarTwitch();
+  }, waitMs);
+}
+
 function updateTabIndicator() {
   const active = document.querySelector(isDesktop() ? ".tab.active" : ".tab.active:not(.desktop-only)");
   if (!active) {
     tabIndicator.style.opacity = "0";
+    lastIndicatorX = null;
+    lastIndicatorY = null;
     return;
   }
+  const nextX = active.offsetLeft;
+  const nextY = active.offsetTop;
+  const movedX = lastIndicatorX !== null ? nextX - lastIndicatorX : 0;
+  const movedY = lastIndicatorY !== null ? nextY - lastIndicatorY : 0;
+
   tabIndicator.style.opacity = "1";
   tabIndicator.style.width = `${active.offsetWidth}px`;
   tabIndicator.style.height = isDesktop() ? `${active.offsetHeight}px` : "";
   tabIndicator.style.transform = isDesktop()
-    ? `translate(${active.offsetLeft}px, ${active.offsetTop}px)`
-    : `translateX(${active.offsetLeft}px)`;
+    ? `translate(${nextX}px, ${nextY}px)`
+    : `translateX(${nextX}px)`;
+
+  if (lastIndicatorX !== null && (Math.abs(movedX) > 4 || Math.abs(movedY) > 4)) {
+    if (isDesktop() && Math.abs(movedY) > Math.abs(movedX)) {
+      playEarAnim(movedY > 0 ? "move-down" : "move-up");
+    } else if (Math.abs(movedX) > 4) {
+      playEarAnim(movedX > 0 ? "move-right" : "move-left");
+    }
+  }
+  updateFabLook(active.dataset.screen);
+  lastIndicatorX = nextX;
+  lastIndicatorY = nextY;
 }
+
+let fabEyeTimer = null;
+let fabEyeIdleTimer = null;
+
+function updateFabLook(screenName) {
+  if (!fab) return;
+  if (screenName === "calendar" || screenName === "lessons") fab.dataset.catLook = "left";
+  else if (screenName === "students" || screenName === "finance") fab.dataset.catLook = "right";
+  else fab.dataset.catLook = "center";
+}
+
+function playFabEyeAnim(kind) {
+  if (!fab || !motionOn() || document.body.classList.contains("shot-mode")) return;
+  if (fab.classList.contains("is-happy")) return;
+  clearTimeout(fabEyeTimer);
+  fab.removeAttribute("data-eye-anim");
+  void fab.offsetWidth;
+  fab.dataset.eyeAnim = kind;
+  fabEyeTimer = setTimeout(() => {
+    fab.removeAttribute("data-eye-anim");
+  }, 640);
+}
+
+function scheduleFabBlink() {
+  clearTimeout(fabEyeIdleTimer);
+  const waitMs = 2600 + Math.random() * 3800;
+  fabEyeIdleTimer = setTimeout(() => {
+    if (!document.hidden && motionOn() && !document.body.classList.contains("shot-mode") && !fab.classList.contains("is-happy")) {
+      const roll = Math.random();
+      if (roll < 0.62) playFabEyeAnim("blink");
+      else if (roll < 0.84) playFabEyeAnim("double-blink");
+      else playFabEyeAnim("wink");
+    }
+    scheduleFabBlink();
+  }, waitMs);
+}
+
+function syncFabMood() {
+  if (!fab || !quickMenu) return;
+  fab.classList.toggle("is-happy", quickMenu.classList.contains("open"));
+}
+
+scheduleEarTwitch();
+scheduleFabBlink();
 
 function showScreen(name) {
   const previous = currentScreen;
@@ -99,11 +193,13 @@ tabs.forEach((tab) => {
   tab.addEventListener("click", () => {
     showScreen(tab.dataset.screen);
     quickMenu.classList.remove("open");
+    syncFabMood();
   });
 });
 
 fab.addEventListener("click", () => {
   quickMenu.classList.toggle("open");
+  syncFabMood();
   if (motionOn()) {
     fab.classList.remove("bounce");
     void fab.offsetWidth;
@@ -115,6 +211,7 @@ fab.addEventListener("click", () => {
 quickMenu.querySelectorAll("button").forEach((button) => {
   button.addEventListener("click", () => {
     quickMenu.classList.remove("open");
+    syncFabMood();
     const action = button.dataset.action;
 
     if (action === "student") {
@@ -130,8 +227,6 @@ quickMenu.querySelectorAll("button").forEach((button) => {
     } else if (action === "payment") {
       showScreen("finance");
       openPaymentForm();
-    } else {
-      alert(`Тут буде форма: ${button.textContent}`);
     }
   });
 });
@@ -222,14 +317,45 @@ let mode = "students";
 let showArchived = false;
 let calView = "month";                 // "month", "week" or "day"
 let lastPop = null;                    // lessons that just appeared / moved (for a small animation)
+let lastPopTimer = null;
 let calBack = "month";                 // where the Back button leads from the day view
 let calDate = startOfDay(new Date());  // the date the calendar is "looking at"
 
+function setLastPop(value) {
+  clearTimeout(lastPopTimer);
+  lastPop = value;
+  lastPopTimer = setTimeout(() => {
+    lastPop = null;
+    lastPopTimer = null;
+  }, 700);
+}
+
+async function safeDbWrite(action, errorMessage) {
+  try {
+    await action();
+    return true;
+  } catch (error) {
+    console.error(error);
+    if (document.querySelector("dialog[open]")) {
+      await askAlert(errorMessage, "Помилка збереження");
+    } else {
+      showToast(errorMessage);
+    }
+    return false;
+  }
+}
+
 async function loadAll() {
-  students = await dbGetAll("students");
-  groups = await dbGetAll("groups");
-  lessons = await dbGetAll("lessons");
-  payments = await dbGetAll("payments");
+  try {
+    students = await dbGetAll("students");
+    groups = await dbGetAll("groups");
+    lessons = await dbGetAll("lessons");
+    payments = await dbGetAll("payments");
+  } catch (error) {
+    console.error(error);
+    showToast("Не вдалося завантажити дані. Спробуй оновити сторінку.");
+    return;
+  }
   studentsById = new Map(students.map((student) => [student.id, student]));
   groupsById = new Map(groups.map((group) => [group.id, group]));
   renderList();
@@ -351,14 +477,23 @@ studentForm.addEventListener("submit", async (event) => {
     createdAt: editingStudent ? editingStudent.createdAt : Date.now(),
   };
 
-  await dbPut("students", student);
+  const saved = await safeDbWrite(
+    () => dbPut("students", student),
+    "Не вдалося зберегти учня. Спробуй ще раз."
+  );
+  if (!saved) return;
   studentDialog.close();
   await loadAll();
 });
 
 archiveButton.addEventListener("click", async () => {
-  editingStudent.isArchived = !editingStudent.isArchived;
-  await dbPut("students", editingStudent);
+  const updated = { ...editingStudent, isArchived: !editingStudent.isArchived };
+  const saved = await safeDbWrite(
+    () => dbPut("students", updated),
+    "Не вдалося оновити статус учня. Спробуй ще раз."
+  );
+  if (!saved) return;
+  editingStudent = updated;
   studentDialog.close();
   await loadAll();
 });
@@ -465,14 +600,29 @@ groupForm.addEventListener("submit", async (event) => {
     createdAt: editingGroup ? editingGroup.createdAt : Date.now(),
   };
 
-  await dbPut("groups", group);
-  if (group.id) await syncGroupLessons(group);
+  const saved = await safeDbWrite(
+    () => dbPut("groups", group),
+    "Не вдалося зберегти групу. Спробуй ще раз."
+  );
+  if (!saved) return;
+  if (group.id) {
+    const synced = await safeDbWrite(
+      () => syncGroupLessons(group),
+      "Групу збережено, але не вдалося оновити майбутні уроки."
+    );
+    if (!synced) {
+      groupDialog.close();
+      await loadAll();
+      return;
+    }
+  }
   groupDialog.close();
   await loadAll();
 });
 
 // future planned lessons get the new member list; past and conducted ones stay as they were
 async function syncGroupLessons(group) {
+  const prevGroup = groupsById.get(group.id);
   groupsById.set(group.id, group);
   const today = toDateKey(new Date());
   const updated = lessons
@@ -485,12 +635,23 @@ async function syncGroupLessons(group) {
       ...lesson,
       attendances: buildAttendances("group", group.id, lesson.price, lesson.attendances),
     }));
-  await dbPutMany("lessons", updated);
+  try {
+    if (updated.length > 0) await dbPutMany("lessons", updated);
+  } catch (error) {
+    if (prevGroup) groupsById.set(group.id, prevGroup);
+    else groupsById.delete(group.id);
+    throw error;
+  }
 }
 
 groupArchiveButton.addEventListener("click", async () => {
-  editingGroup.isArchived = !editingGroup.isArchived;
-  await dbPut("groups", editingGroup);
+  const updated = { ...editingGroup, isArchived: !editingGroup.isArchived };
+  const saved = await safeDbWrite(
+    () => dbPut("groups", updated),
+    "Не вдалося оновити статус групи. Спробуй ще раз."
+  );
+  if (!saved) return;
+  editingGroup = updated;
   groupDialog.close();
   await loadAll();
 });
@@ -869,7 +1030,7 @@ function minutesFromPointer(column, clientY, offsetPx, roundFn) {
 async function placeLesson(source, dateKey, startMinutes, copy) {
   const endMinutes = startMinutes + source.durationMin;
   if (startMinutes < CAL_START_HOUR * 60 || endMinutes > CAL_END_HOUR * 60) {
-    alert(`Урок має бути між ${CAL_START_HOUR}:00 і ${CAL_END_HOUR}:00.`);
+    showToast(`Урок має бути між ${CAL_START_HOUR}:00 і ${CAL_END_HOUR}:00.`);
     return false;
   }
   const startTime = minutesToTime(startMinutes);
@@ -892,14 +1053,21 @@ async function placeLesson(source, dateKey, startMinutes, copy) {
   }
 
   if (lesson.status !== "cancelled" && findOverlap(lesson)) {
-    if (!confirm("Цей час перетинається з іншим уроком. Продовжити?")) return false;
+    const ok = await askConfirm("Цей час перетинається з іншим уроком. Продовжити?", {
+      title: "Перетин у розкладі",
+      okText: "Продовжити",
+    });
+    if (!ok) return false;
   }
 
-  await dbPut("lessons", lesson);
-  lastPop = copy
+  const saved = await safeDbWrite(
+    () => dbPut("lessons", lesson),
+    "Не вдалося зберегти урок. Спробуй ще раз."
+  );
+  if (!saved) return false;
+  setLastPop(copy
     ? { ids: [], createdAts: [lesson.createdAt] }
-    : { ids: [source.id], createdAts: [] };
-  setTimeout(() => { lastPop = null; }, 700);
+    : { ids: [source.id], createdAts: [] });
   await loadAll();
   return true;
 }
@@ -1088,7 +1256,7 @@ lessonForm.elements.lessonTarget.addEventListener("change", () => {
 function openLessonForm(lesson = null, preset = {}) {
   const hasTargets = students.some((s) => !s.isArchived) || groups.some((g) => !g.isArchived);
   if (!lesson && !hasTargets) {
-    alert("Спочатку додай учня або групу на вкладці «Учні».");
+    showToast("Спочатку додай учня або групу на вкладці «Учні».");
     return;
   }
 
@@ -1282,7 +1450,10 @@ lessonForm.addEventListener("submit", async (event) => {
 
   const startMinutes = timeToMinutes(startTime);
   if (startMinutes < CAL_START_HOUR * 60 || startMinutes + durationMin > CAL_END_HOUR * 60) {
-    alert(`Урок має бути між ${CAL_START_HOUR}:00 і ${CAL_END_HOUR}:00, інакше його не буде видно в календарі.`);
+    await askAlert(
+      `Урок має бути між ${CAL_START_HOUR}:00 і ${CAL_END_HOUR}:00, інакше його не буде видно в календарі.`,
+      "Перевір час уроку"
+    );
     return;
   }
 
@@ -1310,11 +1481,12 @@ lessonForm.addEventListener("submit", async (event) => {
     const untilText = fields.lessonUntil.value;
     const first = parseDateKey(date);
     if (!untilText || parseDateKey(untilText) < first) {
-      alert("Вкажи дату «Повторювати до» не раніше дати уроку.");
+      await askAlert("Вкажи дату «Повторювати до» не раніше дати уроку.", "Перевір дату");
       return;
     }
     const until = parseDateKey(untilText);
     const seriesId = newSeriesId();
+    const baseTime = Date.now();
 
     for (let day = first; day <= until; day = addDays(day, repeatWeeks * 7)) {
       toSave.push({
@@ -1326,11 +1498,11 @@ lessonForm.addEventListener("submit", async (event) => {
         attendances: toSave.length === 0
           ? base.attendances.map((a) => ({ ...a }))
           : buildAttendances(targetType, targetId, price),
-        createdAt: Date.now(),
+        createdAt: baseTime + toSave.length,
       });
     }
     if (toSave.length > 150) {
-      alert("Забагато уроків у серії (максимум 150). Вибери ближчу дату.");
+      await askAlert("Забагато уроків у серії (максимум 150). Вибери ближчу дату.", "Завелика серія");
       return;
     }
   } else {
@@ -1374,47 +1546,85 @@ lessonForm.addEventListener("submit", async (event) => {
     const text = conflicts === 1
       ? "Цей час перетинається з іншим уроком. Зберегти все одно?"
       : `${conflicts} уроків перетинаються з іншими. Зберегти все одно?`;
-    if (!confirm(text)) return;
+    const ok = await askConfirm(text, { title: "Перетин у розкладі", okText: "Зберегти" });
+    if (!ok) return;
   }
 
-  await dbPutMany("lessons", toSave);
-  lastPop = {
+  const saved = await safeDbWrite(
+    () => dbPutMany("lessons", toSave),
+    "Не вдалося зберегти уроки. Спробуй ще раз."
+  );
+  if (!saved) return;
+  setLastPop({
     ids: toSave.filter((item) => item.id).map((item) => item.id),
     createdAts: toSave.filter((item) => !item.id).map((item) => item.createdAt),
-  };
-  setTimeout(() => { lastPop = null; }, 700);
+  });
   lessonDialog.close();
   calDate = parseDateKey(date);
   await loadAll();
 });
 
 lessonDeleteButton.addEventListener("click", async () => {
-  if (!confirm("Видалити цей урок?")) return;
-  await dbDelete("lessons", editingLesson.id);
+  const ok = await askConfirm("Видалити цей урок?", {
+    title: "Видалити урок",
+    okText: "Видалити",
+    danger: true,
+  });
+  if (!ok) return;
+  const deleted = await safeDbWrite(
+    () => dbDelete("lessons", editingLesson.id),
+    "Не вдалося видалити урок. Спробуй ще раз."
+  );
+  if (!deleted) return;
   lessonDialog.close();
   await loadAll();
 });
 
 lessonDeleteFutureButton.addEventListener("click", async () => {
-  const ids = lessons
-    .filter((other) =>
-      other.seriesId === editingLesson.seriesId && other.date >= editingLesson.date)
-    .map((other) => other.id);
-  if (!confirm(`Видалити цей і всі наступні уроки серії (${ids.length})?`)) return;
-  await dbDeleteMany("lessons", ids);
+  if (!editingLesson || !editingLesson.seriesId) return;
+  const following = lessons.filter((other) =>
+    other.seriesId === editingLesson.seriesId && other.date >= editingLesson.date);
+  const toDelete = following.filter((other) => other.status !== "done");
+  const skippedDone = following.length - toDelete.length;
+
+  if (toDelete.length === 0) {
+    await askAlert("Немає майбутніх непроведених уроків для видалення.", "Видалення серії");
+    return;
+  }
+
+  const prompt = skippedDone > 0
+    ? `Видалити ${toDelete.length} уроків серії (проведені: ${skippedDone} залишаться)?`
+    : `Видалити цей і всі наступні уроки серії (${toDelete.length})?`;
+  const ok = await askConfirm(prompt, {
+    title: "Видалити уроки серії",
+    okText: "Видалити",
+    danger: true,
+  });
+  if (!ok) return;
+
+  const ids = toDelete.map((other) => other.id);
+  const deleted = await safeDbWrite(
+    () => dbDeleteMany("lessons", ids),
+    "Не вдалося видалити уроки серії. Спробуй ще раз."
+  );
+  if (!deleted) return;
   lessonDialog.close();
   await loadAll();
 });
 
 lessonExtendButton.addEventListener("click", async () => {
+  if (!editingLesson || !editingLesson.seriesId) return;
   const seriesLessons = lessons
     .filter((other) => other.seriesId === editingLesson.seriesId)
     .sort((a, b) => a.date.localeCompare(b.date));
   const last = seriesLessons[seriesLessons.length - 1];
+  if (!last) return;
+
   const { id, ...template } = last;
   const stepDays = (last.repeatWeeks || 1) * 7;
   const lastDay = parseDateKey(last.date);
   const until = addDays(lastDay, 84);
+  const baseTime = Date.now();
 
   const added = [];
   for (let day = addDays(lastDay, stepDays); day <= until; day = addDays(day, stepDays)) {
@@ -1423,14 +1633,29 @@ lessonExtendButton.addEventListener("click", async () => {
       date: toDateKey(day),
       status: "planned",
       attendances: last.attendances.map((a) => ({ ...a, result: "attended" })),
-      createdAt: Date.now(),
+      createdAt: baseTime + added.length,
     });
   }
+  if (added.length === 0) return;
 
-  await dbPutMany("lessons", added);
+  const conflicts = added.filter((lesson) => findOverlap(lesson)).length;
+  if (conflicts > 0) {
+    const text = conflicts === 1
+      ? "1 новий урок перетинається з іншим. Додати все одно?"
+      : `${conflicts} нових уроків перетинаються з іншими. Додати все одно?`;
+    const ok = await askConfirm(text, { title: "Перетин у розкладі", okText: "Додати" });
+    if (!ok) return;
+  }
+
+  const saved = await safeDbWrite(
+    () => dbPutMany("lessons", added),
+    "Не вдалося продовжити серію. Спробуй ще раз."
+  );
+  if (!saved) return;
+  setLastPop({ ids: [], createdAts: added.map((item) => item.createdAt) });
   lessonDialog.close();
-  alert(`Додано уроків: ${added.length}`);
   await loadAll();
+  showToast(`Додано уроків: ${added.length}`);
 });
 
 document.getElementById("lesson-cancel-btn").addEventListener("click", () => {
@@ -1694,7 +1919,7 @@ let editingPayment = null;
 
 function openPaymentForm(payment = null, preset = {}) {
   if (students.length === 0) {
-    alert("Спочатку додай учня на вкладці «Учні».");
+    showToast("Спочатку додай учня на вкладці «Учні».");
     return;
   }
 
@@ -1737,15 +1962,28 @@ paymentForm.addEventListener("submit", async (event) => {
     createdAt: editingPayment ? editingPayment.createdAt : Date.now(),
   };
 
-  await dbPut("payments", payment);
+  const saved = await safeDbWrite(
+    () => dbPut("payments", payment),
+    "Не вдалося зберегти оплату. Спробуй ще раз."
+  );
+  if (!saved) return;
   paymentDialog.close();
   financeMonth = payment.forMonth;
   await loadAll();
 });
 
 paymentDeleteButton.addEventListener("click", async () => {
-  if (!confirm("Видалити цю оплату?")) return;
-  await dbDelete("payments", editingPayment.id);
+  const ok = await askConfirm("Видалити цю оплату?", {
+    title: "Видалити оплату",
+    okText: "Видалити",
+    danger: true,
+  });
+  if (!ok) return;
+  const deleted = await safeDbWrite(
+    () => dbDelete("payments", editingPayment.id),
+    "Не вдалося видалити оплату. Спробуй ще раз."
+  );
+  if (!deleted) return;
   paymentDialog.close();
   await loadAll();
 });
@@ -1874,40 +2112,125 @@ async function exportBackup() {
   showToast(`Копію збережено: ${fileName}`);
 }
 
+function isFiniteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isDateKey(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function isMonthKey(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}$/.test(value);
+}
+
+function isTimeKey(value) {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function hasUniqueIds(items) {
+  const seen = new Set();
+  for (const item of items) {
+    if (!item || typeof item !== "object" || !isFiniteNumber(item.id) || seen.has(item.id)) {
+      return false;
+    }
+    seen.add(item.id);
+  }
+  return true;
+}
+
+function isValidBackupData(data) {
+  if (!data || typeof data !== "object") return false;
+  if (!ALL_STORES.every((name) => Array.isArray(data[name]) && hasUniqueIds(data[name]))) {
+    return false;
+  }
+
+  const validResults = new Set(RESULT_OPTIONS.map(([value]) => value));
+  const validStatuses = new Set(["planned", "done", "cancelled"]);
+
+  const studentsOk = data.students.every((item) =>
+    typeof item.name === "string" && item.name.trim().length > 0 &&
+    (item.defaultPrice === undefined || (isFiniteNumber(item.defaultPrice) && item.defaultPrice >= 0)) &&
+    (item.isArchived === undefined || typeof item.isArchived === "boolean")
+  );
+  if (!studentsOk) return false;
+
+  const groupsOk = data.groups.every((item) =>
+    typeof item.name === "string" && item.name.trim().length > 0 &&
+    Array.isArray(item.studentIds) && item.studentIds.every(isFiniteNumber) &&
+    (item.price === undefined || (isFiniteNumber(item.price) && item.price >= 0)) &&
+    (item.isArchived === undefined || typeof item.isArchived === "boolean")
+  );
+  if (!groupsOk) return false;
+
+  const lessonsOk = data.lessons.every((item) =>
+    (item.targetType === "student" || item.targetType === "group") &&
+    isFiniteNumber(item.targetId) &&
+    isDateKey(item.date) &&
+    isTimeKey(item.startTime) &&
+    isFiniteNumber(item.durationMin) && item.durationMin > 0 &&
+    validStatuses.has(item.status) &&
+    (item.price === undefined || (isFiniteNumber(item.price) && item.price >= 0)) &&
+    Array.isArray(item.attendances) &&
+    item.attendances.every((a) =>
+      a && typeof a === "object" &&
+      isFiniteNumber(a.studentId) &&
+      validResults.has(a.result) &&
+      isFiniteNumber(a.price) && a.price >= 0
+    )
+  );
+  if (!lessonsOk) return false;
+
+  const paymentsOk = data.payments.every((item) =>
+    isFiniteNumber(item.studentId) &&
+    isFiniteNumber(item.amount) && item.amount >= 0 &&
+    isDateKey(item.date) &&
+    isMonthKey(item.forMonth)
+  );
+  return paymentsOk;
+}
+
 async function importBackup(file) {
   let backup;
   try {
     backup = JSON.parse(await file.text());
   } catch {
-    alert("Не вдалося прочитати файл. Це точно резервна копія Kotyk Lessons?");
+    await askAlert(
+      "Не вдалося прочитати файл. Це точно резервна копія Kotyk Lessons?",
+      "Помилка файлу"
+    );
     return;
   }
 
   const valid = backup &&
     backup.app === "kotyk-lessons" &&
-    backup.data &&
-    ALL_STORES.every((name) =>
-      Array.isArray(backup.data[name]) &&
-      backup.data[name].every((item) => item && typeof item === "object" && typeof item.id === "number")
-    );
+    isValidBackupData(backup.data);
   if (!valid) {
-    alert("Цей файл не схожий на резервну копію Kotyk Lessons. Дані не змінено.");
+    await askAlert(
+      "Файл пошкоджений або не схожий на резервну копію Kotyk Lessons. Дані не змінено.",
+      "Невірна копія"
+    );
     return;
   }
 
   const data = backup.data;
   const when = backup.exportedAt ? ` від ${formatFullDate(backup.exportedAt)}` : "";
-  const ok = confirm(
+  const ok = await askConfirm(
     `Відновити дані з копії${when}?\n\n` +
     `У файлі: учнів ${data.students.length}, груп ${data.groups.length}, ` +
     `уроків ${data.lessons.length}, оплат ${data.payments.length}.\n\n` +
-    `Поточні дані в застосунку буде ЗАМІНЕНО.`
+    `Поточні дані в застосунку буде ЗАМІНЕНО.`,
+    { title: "Відновлення з копії", okText: "Відновити", danger: true }
   );
   if (!ok) return;
 
-  await dbReplaceAll(data);
+  const restored = await safeDbWrite(
+    () => dbReplaceAll(data),
+    "Не вдалося відновити дані. Поточні дані не змінено."
+  );
+  if (!restored) return;
   await loadAll();
-  alert("Дані відновлено ✓");
+  showToast("Дані відновлено ✓");
 }
 
 document.getElementById("export-btn").addEventListener("click", exportBackup);
@@ -2584,10 +2907,18 @@ function showToast(text, onUndo) {
 
 async function changeLessonStatus(lesson, newStatus, message) {
   const previousStatus = lesson.status;
-  await dbPut("lessons", { ...lesson, status: newStatus });
+  const saved = await safeDbWrite(
+    () => dbPut("lessons", { ...lesson, status: newStatus }),
+    "Не вдалося змінити статус уроку. Спробуй ще раз."
+  );
+  if (!saved) return;
   await loadAll();
   showToast(message, async () => {
-    await dbPut("lessons", { ...lesson, status: previousStatus });
+    const reverted = await safeDbWrite(
+      () => dbPut("lessons", { ...lesson, status: previousStatus }),
+      "Не вдалося скасувати зміну статусу. Спробуй ще раз."
+    );
+    if (!reverted) return;
     await loadAll();
   });
 }
@@ -2884,6 +3215,89 @@ function setupSheet(dialog) {
 }
 document.querySelectorAll("dialog").forEach(setupSheet);
 
+// Custom glass confirm / alert dialog (replaces native browser popups)
+const confirmDialog = document.getElementById("confirm-dialog");
+const confirmTitle = document.getElementById("confirm-title");
+const confirmMessage = document.getElementById("confirm-message");
+const confirmOkButton = document.getElementById("confirm-ok-btn");
+const confirmCancelButton = document.getElementById("confirm-cancel-btn");
+
+let confirmResolve = null;
+let confirmResult = false;
+
+confirmOkButton.addEventListener("click", () => {
+  if (confirmDialog.classList.contains("closing")) return;
+  confirmResult = true;
+  confirmDialog.close();
+});
+
+confirmCancelButton.addEventListener("click", () => {
+  if (confirmDialog.classList.contains("closing")) return;
+  confirmResult = false;
+  confirmDialog.close();
+});
+
+confirmDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  if (confirmDialog.classList.contains("closing")) return;
+  confirmResult = false;
+  confirmDialog.close();
+});
+
+confirmDialog.addEventListener("close", () => {
+  const resolve = confirmResolve;
+  const result = confirmResult;
+  confirmResolve = null;
+  confirmResult = false;
+  if (resolve) resolve(result);
+});
+
+function openConfirmDialog(message, { title = "Підтвердження", okText = "Добре", cancelText = "Скасувати", danger = false, showCancel = true } = {}) {
+  if (confirmResolve) {
+    const staleResolve = confirmResolve;
+    confirmResolve = null;
+    confirmResult = false;
+    staleResolve(false);
+    closeDialogNow(confirmDialog);
+  } else if (confirmDialog.open) {
+    closeDialogNow(confirmDialog);
+  }
+
+  confirmTitle.textContent = title;
+  confirmMessage.textContent = message;
+  confirmOkButton.textContent = okText;
+  confirmOkButton.classList.toggle("confirm-danger", Boolean(danger));
+  confirmCancelButton.textContent = cancelText;
+  confirmCancelButton.hidden = !showCancel;
+  confirmResult = false;
+
+  return new Promise((resolve) => {
+    confirmResolve = resolve;
+    confirmDialog.showModal();
+    if (showCancel) confirmTitle.focus();
+    else confirmOkButton.focus();
+  });
+}
+
+function askConfirm(message, options = {}) {
+  return openConfirmDialog(message, {
+    title: options.title || "Підтвердження",
+    okText: options.okText || "Продовжити",
+    cancelText: options.cancelText || "Скасувати",
+    danger: Boolean(options.danger),
+    showCancel: true,
+  });
+}
+
+function askAlert(message, title = "Повідомлення") {
+  return openConfirmDialog(message, {
+    title,
+    okText: "Зрозуміло",
+    danger: false,
+    showCancel: false,
+  });
+}
+
 // ---------- Animations on / off ----------
 
 const MOTION_KEY = "kotyk-motion";
@@ -2921,6 +3335,40 @@ motionButtons.forEach((button) => {
 reducedMotionQuery.addEventListener("change", applyMotion);
 applyMotion();
 
+// ---------- Header garland on / off ----------
+
+const GARLAND_KEY = "kotyk-garland";
+const garlandButtons = document.querySelectorAll("#garland-mode .seg");
+
+function getGarlandSetting() {
+  try {
+    return localStorage.getItem(GARLAND_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function applyGarland() {
+  const stored = getGarlandSetting();
+  const on = stored !== "off";
+  document.documentElement.dataset.garland = on ? "on" : "off";
+  garlandButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.garlandMode === (on ? "on" : "off"));
+  });
+}
+
+garlandButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(GARLAND_KEY, button.dataset.garlandMode);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
+    applyGarland();
+  });
+});
+applyGarland();
+
 // ---------- Splash (only on a cold start) ----------
 
 const splash = document.getElementById("splash");
@@ -2935,7 +3383,7 @@ if (splash) {
   if (seen || !motionOn()) {
     splash.remove();
   } else {
-    setTimeout(() => splash.remove(), 1500);
+    setTimeout(() => splash.remove(), 2650);
   }
 }
 

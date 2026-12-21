@@ -2,7 +2,7 @@
 // Same-origin files: network first (so updates arrive), cache as a fallback.
 // Bump the version by hand when old cached files have to be dropped.
 
-const CACHE = "kotyk-lessons-v2";
+const CACHE = "kotyk-lessons-v3";
 const ASSETS = [
   "./",
   "index.html",
@@ -13,6 +13,7 @@ const ASSETS = [
   "icon.svg",
   "icon-192.png",
   "icon-512.png",
+  "icon-maskable-512.png",
   "apple-touch-icon.png",
   "fonts/comfortaa-cyrillic.woff2",
   "fonts/comfortaa-cyrillic-ext.woff2",

@@ -3,6 +3,10 @@ const DB_VERSION = 2;
 
 let dbPromise = null;
 
+function txFailure(tx, fallback) {
+  return tx.error || new Error(fallback);
+}
+
 function openDb() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
@@ -22,8 +26,22 @@ function openDb() {
         }
       };
 
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+      request.onerror = () => {
+        dbPromise = null;
+        reject(request.error || new Error("Failed to open IndexedDB"));
+      };
+      request.onblocked = () => {
+        dbPromise = null;
+        reject(new Error("IndexedDB upgrade blocked by another tab"));
+      };
     });
   }
   return dbPromise;
@@ -37,7 +55,7 @@ async function dbGetAll(storeName) {
       .objectStore(storeName)
       .getAll();
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onerror = () => reject(request.error || new Error(`Failed to read ${storeName}`));
   });
 }
 
@@ -47,7 +65,8 @@ async function dbPut(storeName, item) {
     const tx = db.transaction(storeName, "readwrite");
     tx.objectStore(storeName).put(item);
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = () => reject(txFailure(tx, `Failed to save item in ${storeName}`));
+    tx.onabort = () => reject(txFailure(tx, `Transaction aborted while saving in ${storeName}`));
   });
 }
 
@@ -57,29 +76,34 @@ async function dbDelete(storeName, id) {
     const tx = db.transaction(storeName, "readwrite");
     tx.objectStore(storeName).delete(id);
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = () => reject(txFailure(tx, `Failed to delete item from ${storeName}`));
+    tx.onabort = () => reject(txFailure(tx, `Transaction aborted while deleting from ${storeName}`));
   });
 }
 
 async function dbPutMany(storeName, items) {
+  if (!items.length) return;
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
     const store = tx.objectStore(storeName);
     items.forEach((item) => store.put(item));
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = () => reject(txFailure(tx, `Failed to save items in ${storeName}`));
+    tx.onabort = () => reject(txFailure(tx, `Transaction aborted while saving items in ${storeName}`));
   });
 }
 
 async function dbDeleteMany(storeName, ids) {
+  if (!ids.length) return;
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, "readwrite");
     const store = tx.objectStore(storeName);
     ids.forEach((id) => store.delete(id));
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = () => reject(txFailure(tx, `Failed to delete items from ${storeName}`));
+    tx.onabort = () => reject(txFailure(tx, `Transaction aborted while deleting items from ${storeName}`));
   });
 }
 
@@ -108,7 +132,7 @@ async function dbReplaceAll(data) {
       (data[name] || []).forEach((item) => store.put(item));
     });
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
+    tx.onerror = () => reject(txFailure(tx, "Failed to replace database contents"));
+    tx.onabort = () => reject(txFailure(tx, "Transaction aborted while replacing database contents"));
   });
 }
