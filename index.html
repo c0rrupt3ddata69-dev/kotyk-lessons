@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kotyk Lessons</title>
+  <meta name="theme-color" content="#0f0f11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kotyk Lessons">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem("kotyk-theme") || "auto";
+        var light = mode === "light" ||
+          (mode === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", light ? "#c93573" : "#0f0f11");
+        var storedMotion = localStorage.getItem("kotyk-motion");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var motionOn = storedMotion ? storedMotion === "on" : !reduce;
+        document.documentElement.dataset.motion = motionOn ? "on" : "off";
+        var garland = localStorage.getItem("kotyk-garland");
+        document.documentElement.dataset.garland = garland === "off" ? "off" : "on";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.dataset.garland = "on";
+      }
+    })();
+  </script>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <style>
+    /* Self-hosted Comfortaa (variable font, one file per subset) */
+    @font-face {
+      font-family: "Comfortaa";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/comfortaa-cyrillic-ext.woff2") format("woff2");
+      unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+    }
+    @font-face {
+      font-family: "Comfortaa";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/comfortaa-cyrillic.woff2") format("woff2");
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Comfortaa";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/comfortaa-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="cat" viewBox="0 0 100 100">
+        <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
+        <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
+        <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
+        <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+        <ellipse cx="50" cy="58" rx="32" ry="28" style="fill:var(--w1,#e5619b)"/>
+        <ellipse cx="38" cy="56" rx="3.5" ry="5" style="fill:var(--eye,#0f0f11)"/>
+        <ellipse cx="62" cy="56" rx="3.5" ry="5" style="fill:var(--eye,#0f0f11)"/>
+        <polygon points="46,64 54,64 50,69" style="fill:var(--eye,#0f0f11)"/>
+        <path d="M50 69 Q46 74 42 72 M50 69 Q54 74 58 72" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--eye,#0f0f11)"/>
+        <path d="M24 62 L6 58 M24 67 L7 70 M76 62 L94 58 M76 67 L93 70" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--w2,#f4a3c4)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-scene">
+      <div class="splash-halo"></div>
+
+      <!-- Flying butterflies -->
+      <span class="splash-butterfly bf-1">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z" fill="url(#bfGrad1)"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z" fill="url(#bfGrad1)" opacity="0.88"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z" fill="url(#bfGrad1)"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z" fill="url(#bfGrad1)" opacity="0.88"/>
+          </g>
+          <rect x="19" y="11" width="2" height="12" rx="1" fill="#7a2a50" opacity="0.72"/>
+          <path d="M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4" stroke="#7a2a50" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+        </svg>
+      </span>
+      <span class="splash-butterfly bf-2">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z" fill="url(#bfGrad2)"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z" fill="url(#bfGrad2)" opacity="0.86"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z" fill="url(#bfGrad2)"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z" fill="url(#bfGrad2)" opacity="0.86"/>
+          </g>
+          <rect x="19" y="11" width="2" height="12" rx="1" fill="#5e3a88" opacity="0.72"/>
+          <path d="M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4" stroke="#5e3a88" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+        </svg>
+      </span>
+      <span class="splash-butterfly bf-3">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z" fill="url(#bfGrad3)"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z" fill="url(#bfGrad3)" opacity="0.88"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z" fill="url(#bfGrad3)"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z" fill="url(#bfGrad3)" opacity="0.88"/>
+          </g>
+          <rect x="19" y="11" width="2" height="12" rx="1" fill="#a24e3c" opacity="0.68"/>
+          <path d="M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4" stroke="#a24e3c" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+        </svg>
+      </span>
+
+      <!-- Floating hearts -->
+      <span class="splash-heart sh-1"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-2"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-3"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-4"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-5"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart sh-6"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+
+      <!-- Twinkling sparkles -->
+      <span class="splash-sparkle sp-1"></span>
+      <span class="splash-sparkle sp-2"></span>
+      <span class="splash-sparkle sp-3"></span>
+      <span class="splash-sparkle sp-4"></span>
+
+      <!-- Shared butterfly gradients -->
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <linearGradient id="bfGrad1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff8ec2"/>
+            <stop offset="100%" stop-color="#e55293"/>
+          </linearGradient>
+          <linearGradient id="bfGrad2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cfb5ff"/>
+            <stop offset="100%" stop-color="#9b72e8"/>
+          </linearGradient>
+          <linearGradient id="bfGrad3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffd59e"/>
+            <stop offset="100%" stop-color="#f79489"/>
+          </linearGradient>
+          <linearGradient id="splashHeadGrad" x1="0" y1="0" x2="0.2" y2="1">
+            <stop offset="0%" stop-color="#ff8fc1"/>
+            <stop offset="55%" stop-color="#eb5d9b"/>
+            <stop offset="100%" stop-color="#cf3e7f"/>
+          </linearGradient>
+          <linearGradient id="splashInnerEar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe5f0"/>
+            <stop offset="100%" stop-color="#f7a9cb"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Hero animated cat face -->
+      <svg class="splash-cat-svg" viewBox="0 0 180 180" fill="none">
+        <g class="sc-head-group">
+          <!-- Left ear -->
+          <g class="sc-ear sc-ear-l">
+            <path d="M40 84 Q34 38 45 27 Q62 34 80 62 Z" fill="url(#splashHeadGrad)"/>
+            <path d="M49 75 Q46 47 51 40 Q62 46 72 64 Z" fill="url(#splashInnerEar)"/>
+          </g>
+          <!-- Right ear -->
+          <g class="sc-ear sc-ear-r">
+            <path d="M140 84 Q146 38 135 27 Q118 34 100 62 Z" fill="url(#splashHeadGrad)"/>
+            <path d="M131 75 Q134 47 129 40 Q118 46 108 64 Z" fill="url(#splashInnerEar)"/>
+          </g>
+
+          <!-- Head base -->
+          <ellipse cx="90" cy="102" rx="56" ry="49" fill="url(#splashHeadGrad)"/>
+          <!-- Soft glossy forehead highlight -->
+          <ellipse cx="76" cy="70" rx="22" ry="9" fill="#ffffff" opacity="0.22" transform="rotate(-12 76 70)"/>
+          <!-- Cream muzzle patch -->
+          <ellipse cx="90" cy="116" rx="26" ry="18" fill="#fff4f9" opacity="0.22"/>
+
+          <!-- Blush cheeks -->
+          <ellipse class="sc-cheek sc-cheek-l" cx="55" cy="113" rx="11" ry="6.5" fill="#ff9cc6"/>
+          <ellipse class="sc-cheek sc-cheek-r" cx="125" cy="113" rx="11" ry="6.5" fill="#ff9cc6"/>
+
+          <!-- Open expressive eyes -->
+          <g class="sc-eyes-open">
+            <g class="sc-eye sc-eye-l">
+              <ellipse cx="68" cy="99" rx="7.2" ry="9.5" fill="#231420"/>
+              <g class="sc-pupil">
+                <circle cx="65.6" cy="94.5" r="3" fill="#ffffff"/>
+                <circle cx="71" cy="102.5" r="1.4" fill="#ffd9ec"/>
+              </g>
+            </g>
+            <g class="sc-eye sc-eye-r">
+              <ellipse cx="112" cy="99" rx="7.2" ry="9.5" fill="#231420"/>
+              <g class="sc-pupil">
+                <circle cx="109.6" cy="94.5" r="3" fill="#ffffff"/>
+                <circle cx="115" cy="102.5" r="1.4" fill="#ffd9ec"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Happy smiling ^ ^ eyes -->
+          <g class="sc-eyes-happy">
+            <path d="M59 102 Q68 89 77 102" stroke="#231420" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M103 102 Q112 89 121 102" stroke="#231420" stroke-width="4.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Tiny nose -->
+          <g class="sc-nose">
+            <path d="M84 109 Q90 106 96 109 Q95 114 90 116.5 Q85 114 84 109 Z" fill="#2a1626"/>
+            <ellipse cx="88.5" cy="110" rx="2.2" ry="1" fill="#ffffff" opacity="0.45"/>
+          </g>
+
+          <!-- Mouth: sweet :3 transitioning to happy grin -->
+          <path class="sc-mouth sc-mouth-w" d="M90 116.5 Q84 126 76 121 M90 116.5 Q96 126 104 121" stroke="#2a1626" stroke-width="3" stroke-linecap="round"/>
+          <g class="sc-mouth-happy">
+            <path d="M85 120 Q90 130 95 120 Z" fill="#ff73a5"/>
+            <path d="M90 116.5 Q83 128 73 121 M90 116.5 Q97 128 107 121" stroke="#2a1626" stroke-width="3.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Whiskers -->
+          <g class="sc-whiskers sc-whiskers-l">
+            <path d="M44 108 Q26 104 12 100" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M43 115 Q25 115 10 117" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M45 122 Q29 126 15 133" stroke="#ffe4f0" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+          </g>
+          <g class="sc-whiskers sc-whiskers-r">
+            <path d="M136 108 Q154 104 168 100" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M137 115 Q155 115 170 117" stroke="#ffe4f0" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M135 122 Q151 126 165 133" stroke="#ffe4f0" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="splash-wordmark">Kotyk Lessons</div>
+    </div>
+  </div>
+
+  <div class="cat-layer" id="cat-layer" aria-hidden="true">
+    <div class="cat-ball" id="cat-ball">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4,8 C9,12 15,12 20,8 M3,14 C9,18 15,18 21,14 M8,3 C11,8 11,16 8,21"/></svg>
+    </div>
+    <div class="cat-actor" id="cat-actor" data-pose="walk">
+      <div class="cat-hop" id="cat-hop"><div class="cat-flip" id="cat-flip">
+<svg class="cat" id="cat-mascot" viewBox="0 0 200 130" data-pose="walk" data-speed="walk" aria-hidden="true">
+  <!-- walk / run -->
+  <g class="pose pose-walk">
+    <ellipse cx="82" cy="119.5" rx="52" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-walk" style="transform-origin:44px 68px"><path class="ln" d="M42,68 C26,68 15,54 21,41 C25,33 34,36 32,42 C30.5,46.5 25,45 26,41.5"/></g>
+    <g class="leg lg-a far" style="transform-origin:58px 83px"><path class="ln" d="M58,83 C59,93 57,105 58,117 l6.5,0.8"/></g><g class="leg lg-b far" style="transform-origin:119px 78px"><path class="ln" d="M119,78 C120,88 118,100 119,112 l6.5,0.8"/></g>
+    <g class="bodyg">
+      <path class="ln" d="M40,69 C38,58 50,53 68,53 C84,53 98,55 108,51 C114,48.5 119,46 122,43.5"/>
+      <path class="ln" d="M40,69 C42,81 56,88 74,88 C91,88 107,86 116,79 C121,74.5 124,66 127,56"/>
+      <g class="head-anim h-walk" style="transform-origin:130px 48px"><g transform="translate(134,42) rotate(0)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+    </g>
+    <g class="leg lg-b" style="transform-origin:70px 84px"><path class="ln" d="M70,84 C71,94 69,106 70,118 l6.5,0.8"/></g><g class="leg lg-a" style="transform-origin:108px 80px"><path class="ln" d="M108,80 C109,90 107,102 108,114 l6.5,0.8"/></g>
+  </g>
+  
+  <g class="pose pose-sit">
+    <ellipse cx="78" cy="119.5" rx="46" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sit" style="transform-origin:64px 114px"><path class="ln" d="M64,116 C44,118 26,118 16,113 C7,108 11,98 19,99.5 C25,101 24,108 18.5,107.5"/></g>
+    
+      <path class="ln" d="M100,52 C90,64 80,76 72,86 C62,97 56,108 61,113.5 C65,117.5 80,118 112,118"/>
+      <path class="ln" d="M117,56 C122,68 121,82 119,94 L118,117 l6.5,0.8"/>
+    <path class="ln far" d="M110,96 L109.5,117 l6,0.8"/>
+    
+    <g class="head-anim h-sit" style="transform-origin:113px 48px"><g transform="translate(113,40) rotate(-4)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  
+  <g class="pose pose-lick">
+    <ellipse cx="78" cy="119.5" rx="46" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sit" style="transform-origin:64px 114px"><path class="ln" d="M64,116 C44,118 26,118 16,113 C7,108 11,98 19,99.5 C25,101 24,108 18.5,107.5"/></g>
+    
+      <path class="ln" d="M100,52 C90,64 80,76 72,86 C62,97 56,108 61,113.5 C65,117.5 80,118 112,118"/>
+      <path class="ln" d="M117,56 C122,68 121,82 119,94 L118,117 l6.5,0.8"/>
+    <path class="ln far" d="M110,96 L109.5,117 l6,0.8"/>
+    <g class="lick-arm" style="transform-origin:112px 92px"><path class="ln" d="M112,94 C124,92 130,78 127,64 C126,60 130,58 132,61"/></g>
+    <g class="head-anim h-lick" style="transform-origin:114px 56px"><g transform="translate(118,48) rotate(14)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <path class="ln thin" d="M-2.6,-1.5 Q-0.2,1 2.2,-1.5 M7.4,-1.5 Q9.8,1 12.2,-1.5"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  
+  <g class="pose pose-wash">
+    <ellipse cx="78" cy="119.5" rx="46" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sit" style="transform-origin:64px 114px"><path class="ln" d="M64,116 C44,118 26,118 16,113 C7,108 11,98 19,99.5 C25,101 24,108 18.5,107.5"/></g>
+    
+      <path class="ln" d="M100,52 C90,64 80,76 72,86 C62,97 56,108 61,113.5 C65,117.5 80,118 112,118"/>
+      <path class="ln" d="M117,56 C122,68 121,82 119,94 L118,117 l6.5,0.8"/>
+    <path class="ln far" d="M110,96 L109.5,117 l6,0.8"/>
+    <g class="wash-arm" style="transform-origin:110px 92px"><path class="ln" d="M110,94 C118,84 122,66 121,50 C121,46 125,45 126,49"/></g>
+    <g class="head-anim h-wash" style="transform-origin:113px 50px"><g transform="translate(113,41) rotate(-6)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <path class="ln thin" d="M-2.6,-1.5 Q-0.2,1 2.2,-1.5 M7.4,-1.5 Q9.8,1 12.2,-1.5"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  <!-- play: crouch, rear up, tail swishing -->
+  <g class="pose pose-play">
+    <ellipse cx="88" cy="119.5" rx="54" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-play" style="transform-origin:42px 62px"><path class="ln" d="M42,62 C24,60 15,44 22,31 C26,24 35,27 33,33 C31.5,37.5 26,36 27,32.5"/></g>
+    <g class="wiggle" style="transform-origin:58px 96px">
+      <path class="ln far" d="M50,84 L47,117 l6.5,0.8"/>
+      <path class="ln" d="M40,64 C40,54 52,52 66,60 C84,70 104,82 116,92 C124,99 118,106 108,104 C92,102 70,96 54,86 C44,80 40,72 40,64 Z"/>
+      <path class="ln" d="M62,92 C63,100 61,108 62,117 l6.5,0.8"/>
+    </g>
+    <path class="ln" d="M112,100 C122,104 132,108 142,114 l6.5,0.8"/>
+    <path class="ln far" d="M118,98 C128,100 138,104 148,108 l6,1"/>
+    <g class="head-anim h-play" style="transform-origin:134px 96px"><g transform="translate(138,92) rotate(16)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+  <!-- jump: front paws reach forward, hind legs kick back -->
+  <g class="pose pose-jump">
+    <path class="ln" d="M52,68 C36,66 26,50 8,52"/><path class="ln far" d="M68,80 C60,94 48,104 34,110 q-6,3 -3,7"/><path class="ln far" d="M126,76 C142,82 158,78 174,70 q6,-2 5,4"/><path class="ln" d="M52,68 C68,48 112,48 137,47"/><path class="ln" d="M52,68 C50,80 64,86 80,81 C100,75 122,82 143,62"/><path class="ln" d="M56,77 C48,88 34,94 18,97 q-7,2 -5,7"/><path class="ln" d="M132,71 C148,72 166,64 184,52 q6,-3 6,4"/>
+    <g transform="translate(146,43) rotate(-10)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <circle class="dot" cx="0" cy="-1.6" r="1.7"/><circle class="dot" cx="9.8" cy="-1.6" r="1.7"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g>
+  </g>
+  <!-- sleep: a round loaf, closed eyes -->
+  <g class="pose pose-sleep">
+    <ellipse cx="90" cy="119.5" rx="56" ry="3.2" fill="var(--cat-line)" opacity=".13"/>
+    <g class="tail t-sleep" style="transform-origin:36px 112px"><path class="ln" d="M36,114 C50,122 96,122 128,116 C134,115 136,111 132,109"/></g>
+    <g class="breathe" style="transform-origin:86px 116px"><path class="ln" d="M34,114 C32,92 52,78 84,78 C112,78 128,92 128,114"/></g>
+    <g class="head-anim h-sleep" style="transform-origin:126px 104px"><g transform="translate(126,98) rotate(10)">
+      <path class="ln" d="M-12,5 C-14,-3 -11,-10 -7,-13 L-8,-26 L1,-16.5 C4,-17.5 7,-17.5 10,-16.5 L16.5,-26 L16.5,-12 C19.5,-8.5 22,-4 23,0 C23.8,2.4 22.4,5 19.5,5.8 C14,12.5 4,12.5 -1,11.5 C-8,10.5 -11,8.5 -12,5 Z"/>
+      <path class="ln thin" d="M-2.6,-1.5 Q-0.2,1 2.2,-1.5 M7.4,-1.5 Q9.8,1 12.2,-1.5"/>
+      <circle class="dot" cx="21.8" cy="1.6" r="1.1"/>
+      <path class="ln thin" d="M13,7 L26,5.5 M13,8.6 L26,10.5" opacity=".55"/>
+    </g></g>
+  </g>
+</svg>
+      </div></div>
+      <span class="zzz z1">z</span><span class="zzz z2">z</span>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="top">
+      <span class="logo-wrap">
+        <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
+        <svg class="santa-hat" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="hat-body" d="M 27 33 C 28 11, 41 3, 55 5 C 62 6, 68 10, 72 16 C 67 16, 63 18, 63 22 C 63 26, 67 30, 72 33 Z"/>
+          <path class="hat-fold" d="M 41 12 C 50 7, 61 8, 68 15 C 61 13, 53 14, 46 18 Z"/>
+          <path class="hat-highlight" d="M 33 25 C 34 14, 42 8, 50 8"/>
+          <g class="hat-pom-group">
+            <path class="hat-tail" d="M 62 8 C 70 7, 77 12, 80 21 C 74 20, 68 19, 63 18 Z"/>
+            <circle class="hat-pom" cx="81" cy="22" r="7.2"/>
+          </g>
+          <rect class="hat-brim" x="26" y="29" width="48" height="11" rx="5.5"/>
+          <circle class="hat-brim-puff" cx="34" cy="34.5" r="5.5"/>
+          <circle class="hat-brim-puff" cx="50" cy="33.8" r="6"/>
+          <circle class="hat-brim-puff" cx="66" cy="34.5" r="5.5"/>
+        </svg>
+        <svg class="logo-ears" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
+          <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
+          <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
+          <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+        </svg>
+      </span>
+      <h1 class="brand-title">
+        <span class="brand-text">Kotyk Lessons</span>
+        <span class="brand-snow" aria-hidden="true">
+          <svg class="snow-svg" viewBox="0 0 180 14" preserveAspectRatio="none">
+            <path class="snow-body" d="M0,10 C12,3 24,5 36,6 C48,7 58,2 72,4 C86,6 98,3 114,5 C128,7 140,2 154,4 C166,6 174,5 180,9 L180,14 L0,14 Z"/>
+            <path class="snow-shade" d="M0,11.5 C20,13.5 40,12 60,13 C82,14 106,12 132,13 C152,14 168,12.5 180,11.5 L180,14 L0,14 Z"/>
+            <path class="snow-shine" d="M10,7 C18,5 28,5.8 36,6.8 M62,4.4 C70,3.8 80,5 88,5.6 M136,4.2 C144,3.6 154,4.4 162,5.6"/>
+          </svg>
+          <span class="snow-garland">
+            <span class="g-bulb c1 d-s" style="--d:0s;--dur:2.4s"></span>
+            <span class="g-bulb c2 d-m" style="--d:0.65s;--dur:2.8s"></span>
+            <span class="g-bulb c3 d-l" style="--d:1.25s;--dur:2.2s"></span>
+            <span class="g-bulb c4 d-m" style="--d:0.35s;--dur:3.0s"></span>
+            <span class="g-bulb c5 d-s" style="--d:1.8s;--dur:2.5s"></span>
+            <span class="g-bulb c6 d-l" style="--d:0.95s;--dur:2.3s"></span>
+            <span class="g-bulb c2 d-m" style="--d:1.5s;--dur:2.7s"></span>
+          </span>
+        </span>
+      </h1>
+      <button class="icon-btn" id="more-btn" aria-label="Копія та налаштування">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-calendar">
+        <div class="screen-head">
+          <div>
+            <h2 id="cal-title">Календар</h2>
+            <p id="cal-range"></p>
+          </div>
+          <div class="head-actions">
+            <button class="icon-btn" id="cal-prev" aria-label="Попередній тиждень">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="small-btn" id="cal-today">Сьогодні</button>
+            <button class="icon-btn" id="cal-next" aria-label="Наступний тиждень">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="cal-switch">
+          <div class="segmented" id="cal-view">
+            <button class="seg active" data-view="month">Місяць</button>
+            <button class="seg" data-view="week">Тиждень</button>
+          </div>
+          <button class="small-btn" id="cal-back" hidden>‹ Місяць</button>
+        </div>
+        <div class="place-bar" id="place-bar" hidden>
+          <div class="place-info" id="place-info"></div>
+          <div class="segmented" id="place-mode">
+            <button class="seg active" data-mode="move">Перенести</button>
+            <button class="seg" data-mode="copy">Копіювати</button>
+          </div>
+          <button class="icon-btn" id="place-cancel" aria-label="Скасувати">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="cal" id="cal"></div>
+      </section>
+
+      <section class="screen" id="screen-lessons">
+        <div class="screen-head">
+          <h2>Уроки</h2>
+          <div class="head-actions">
+            <button class="small-btn" id="list-sort">Спочатку старі</button>
+            <button class="small-btn pink" id="list-shot">Для скріншота</button>
+          </div>
+        </div>
+        <div class="list-controls" id="list-controls">
+          <label class="field">Учень
+            <select id="list-student"></select>
+          </label>
+          <div class="segmented" id="list-scope">
+            <button class="seg active" data-mode="month">Місяць</button>
+            <button class="seg" data-mode="all">Весь час</button>
+          </div>
+          <div class="month-nav" id="list-month-nav">
+            <button class="icon-btn" id="list-prev" aria-label="Попередній місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="month-label" id="list-month-label"></span>
+            <button class="icon-btn" id="list-next" aria-label="Наступний місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="lessons-search" placeholder="Пошук уроку, учня, дати..." autocomplete="off">
+            <button type="button" class="search-clear" id="lessons-search-clear" aria-label="Очистити пошук" hidden>×</button>
+          </div>
+          <div class="chips" id="list-statuses">
+            <button class="chip active" data-status="done">Проведені</button>
+            <button class="chip" data-status="planned">Заплановані</button>
+            <button class="chip" data-status="cancelled">Скасовані</button>
+          </div>
+        </div>
+        <div class="statement" id="statement"></div>
+      </section>
+
+      <section class="screen" id="screen-students">
+        <div class="screen-head">
+          <h2 id="students-title">Учні</h2>
+          <div class="head-actions">
+            <button class="small-btn" id="toggle-archive">Архів</button>
+            <button class="small-btn pink" id="add-student-btn">+ Додати</button>
+          </div>
+        </div>
+        <div class="segmented" id="students-mode">
+          <button class="seg active" data-mode="students">Учні</button>
+          <button class="seg" data-mode="groups">Групи</button>
+        </div>
+        <div class="students-filters">
+          <div class="search-box">
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="students-search" placeholder="Пошук за ім'ям, телефоном, рівнем..." autocomplete="off">
+            <button type="button" class="search-clear" id="students-search-clear" aria-label="Очистити пошук" hidden>×</button>
+          </div>
+          <div class="chips level-chips" id="students-level-filter">
+            <button type="button" class="chip active" data-level="all">Усі</button>
+            <button type="button" class="chip" data-level="A1">A1</button>
+            <button type="button" class="chip" data-level="A2">A2</button>
+            <button type="button" class="chip" data-level="B1">B1</button>
+            <button type="button" class="chip" data-level="B2">B2</button>
+            <button type="button" class="chip" data-level="C1">C1</button>
+            <button type="button" class="chip" data-level="C2">C2</button>
+          </div>
+        </div>
+        <div class="list" id="students-list"></div>
+      </section>
+
+      <section class="screen" id="screen-finance">
+        <div class="screen-head">
+          <div>
+            <h2>Фінанси</h2>
+            <p id="fin-month"></p>
+          </div>
+          <div class="head-actions">
+            <button class="icon-btn" id="fin-prev" aria-label="Попередній місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="icon-btn" id="fin-next" aria-label="Наступний місяць">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="fin-content"></div>
+      </section>
+
+      <section class="screen" id="screen-more">
+        <h2>Ще</h2>
+        <div class="more-card">
+          <h3 class="more-title">Вигляд</h3>
+          <div class="segmented" id="theme-mode">
+            <button class="seg" data-theme-mode="auto">Авто</button>
+            <button class="seg" data-theme-mode="light">Світла</button>
+            <button class="seg" data-theme-mode="dark">Темна</button>
+          </div>
+          <h3 class="more-title spaced">Анімації</h3>
+          <div class="segmented" id="motion-mode">
+            <button class="seg" data-motion-mode="on">Увімкнені</button>
+            <button class="seg" data-motion-mode="off">Вимкнені</button>
+          </div>
+          <h3 class="more-title spaced">Масштабування сторінки</h3>
+          <div class="segmented" id="zoom-mode">
+            <button class="seg" data-zoom-mode="on">Дозволене</button>
+            <button class="seg" data-zoom-mode="off">Заборонене</button>
+          </div>
+          <h3 class="more-title spaced">Котик</h3>
+          <div class="segmented" id="cat-mode">
+            <button class="seg" data-cat-mode="off">Вимкнений</button>
+            <button class="seg" data-cat-mode="back">На фоні</button>
+            <button class="seg" data-cat-mode="front">Поверх</button>
+          </div>
+          <h3 class="more-title spaced">Святковий декор</h3>
+          <div class="segmented" id="garland-mode">
+            <button class="seg" data-garland-mode="on">Увімкнено</button>
+            <button class="seg" data-garland-mode="off">Вимкнено</button>
+          </div>
+          <h3 class="more-title spaced">Робочі години календаря</h3>
+          <div class="field-row hours-row">
+            <label class="field">Початок
+              <select id="cal-start-select"></select>
+            </label>
+            <label class="field">Кінець
+              <select id="cal-end-select"></select>
+            </label>
+          </div>
+          <p class="more-text hours-hint" id="cal-hours-hint">Уроки поза цим діапазоном зберігаються, але не показуються в сітці.</p>
+        </div>
+        <div class="more-card desktop-only-block">
+          <h3 class="more-title">Гарячі клавіші</h3>
+          <p class="more-text">← → : попередній або наступний період · T : сьогодні · N : новий урок · 1 : місяць · 2 : тиждень · Esc : закрити</p>
+        </div>
+        <div class="more-card">
+          <h3 class="more-title">Відпустка / канікули</h3>
+          <p class="more-text">Швидко скасувати або перенести всі заплановані уроки за вибрані дати. Проведені заняття залишаються без змін.</p>
+          <button class="btn ghost full" id="vacation-open-btn">Скасувати або перенести уроки</button>
+        </div>
+        <div class="more-card">
+          <h3 class="more-title">Резервна копія</h3>
+          <p class="more-text">Дані зберігаються лише на цьому пристрої. Зберігай копію регулярно, особливо перед очищенням даних Safari чи видаленням застосунку.</p>
+          <p class="backup-status" id="backup-status"></p>
+          <button class="btn full" id="export-btn">Зберегти копію</button>
+          <button class="btn ghost full" id="import-btn">Відновити з файлу</button>
+          <button class="btn ghost full" id="rollback-import-btn" hidden>Відкотити останнє відновлення</button>
+          <p class="more-text" id="rollback-status" hidden></p>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <p class="more-text" id="data-summary"></p>
+        </div>
+      </section>
+    </main>
+
+    <div class="quick" id="quick-menu">
+      <button data-action="lesson">Урок</button>
+      <button data-action="student">Учень</button>
+      <button data-action="payment">Оплата</button>
+    </div>
+
+    <nav class="tabbar">
+      <span class="tab-indicator" id="tab-indicator">
+        <svg class="tab-ear left" viewBox="0 0 22 18" aria-hidden="true">
+          <path class="ear-outer" d="M2 18 C2 13, 3 5.5, 6.2 2.4 C7.7 0.9, 9.6 1.2, 11.4 3.4 L20.5 18 Z"/>
+          <path class="ear-inner" d="M6.2 15.6 C6.3 12.2, 6.8 8, 8.2 6.2 C9 5.3, 9.9 5.6, 10.8 7.2 L15.2 15.6 Z"/>
+        </svg>
+        <svg class="tab-ear right" viewBox="0 0 22 18" aria-hidden="true">
+          <path class="ear-outer" d="M20 18 C20 13, 19 5.5, 15.8 2.4 C14.3 0.9, 12.4 1.2, 10.6 3.4 L1.5 18 Z"/>
+          <path class="ear-inner" d="M15.8 15.6 C15.7 12.2, 15.2 8, 13.8 6.2 C13 5.3, 12.1 5.6, 11.2 7.2 L6.8 15.6 Z"/>
+        </svg>
+      </span>
+      <div class="side-brand">
+        <span class="logo-wrap">
+          <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
+          <svg class="santa-hat" viewBox="0 0 100 100" aria-hidden="true">
+            <path class="hat-body" d="M 27 33 C 28 11, 41 3, 55 5 C 62 6, 68 10, 72 16 C 67 16, 63 18, 63 22 C 63 26, 67 30, 72 33 Z"/>
+            <path class="hat-fold" d="M 41 12 C 50 7, 61 8, 68 15 C 61 13, 53 14, 46 18 Z"/>
+            <path class="hat-highlight" d="M 33 25 C 34 14, 42 8, 50 8"/>
+            <g class="hat-pom-group">
+              <path class="hat-tail" d="M 62 8 C 70 7, 77 12, 80 21 C 74 20, 68 19, 63 18 Z"/>
+              <circle class="hat-pom" cx="81" cy="22" r="7.2"/>
+            </g>
+            <rect class="hat-brim" x="26" y="29" width="48" height="11" rx="5.5"/>
+            <circle class="hat-brim-puff" cx="34" cy="34.5" r="5.5"/>
+            <circle class="hat-brim-puff" cx="50" cy="33.8" r="6"/>
+            <circle class="hat-brim-puff" cx="66" cy="34.5" r="5.5"/>
+          </svg>
+          <svg class="logo-ears" viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
+            <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
+            <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
+            <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+          </svg>
+        </span>
+        <span class="brand-title">
+          <span class="brand-text">Kotyk Lessons</span>
+          <span class="brand-snow" aria-hidden="true">
+            <svg class="snow-svg" viewBox="0 0 180 14" preserveAspectRatio="none">
+              <path class="snow-body" d="M0,10 C12,3 24,5 36,6 C48,7 58,2 72,4 C86,6 98,3 114,5 C128,7 140,2 154,4 C166,6 174,5 180,9 L180,14 L0,14 Z"/>
+              <path class="snow-shade" d="M0,11.5 C20,13.5 40,12 60,13 C82,14 106,12 132,13 C152,14 168,12.5 180,11.5 L180,14 L0,14 Z"/>
+              <path class="snow-shine" d="M10,7 C18,5 28,5.8 36,6.8 M62,4.4 C70,3.8 80,5 88,5.6 M136,4.2 C144,3.6 154,4.4 162,5.6"/>
+            </svg>
+            <span class="snow-garland">
+              <span class="g-bulb c1 d-s" style="--d:0s;--dur:2.4s"></span>
+              <span class="g-bulb c2 d-m" style="--d:0.65s;--dur:2.8s"></span>
+              <span class="g-bulb c3 d-l" style="--d:1.25s;--dur:2.2s"></span>
+              <span class="g-bulb c4 d-m" style="--d:0.35s;--dur:3.0s"></span>
+              <span class="g-bulb c5 d-s" style="--d:1.8s;--dur:2.5s"></span>
+              <span class="g-bulb c6 d-l" style="--d:0.95s;--dur:2.3s"></span>
+              <span class="g-bulb c2 d-m" style="--d:1.5s;--dur:2.7s"></span>
+            </span>
+          </span>
+        </span>
+      </div>
+      <button class="tab active" data-screen="calendar">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Календар
+      </button>
+      <button class="tab" data-screen="lessons">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Уроки
+      </button>
+      <div class="fab-slot"></div>
+      <button class="tab" data-screen="students">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.2.6 3.5 2.4 3.5 5.8"/></svg>
+        Учні
+      </button>
+      <button class="tab" data-screen="finance">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/></svg>
+        Фінанси
+      </button>
+      <button class="tab desktop-only" data-screen="more">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>
+        Ще
+      </button>
+      <button class="fab" id="fab" aria-label="Швидкі дії">
+        <svg class="fab-cat" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#ffffff)"/>
+          <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#ffffff)"/>
+          <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#ffd1e3)"/>
+          <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#ffd1e3)"/>
+          <ellipse cx="50" cy="58" rx="32" ry="28" style="fill:var(--w1,#ffffff)"/>
+          <ellipse class="cat-blush" cx="29" cy="64" rx="5.5" ry="3.2"/>
+          <ellipse class="cat-blush" cx="71" cy="64" rx="5.5" ry="3.2"/>
+          <g class="cat-eyes-open">
+            <g class="cat-eye left">
+              <ellipse cx="38" cy="56" rx="4" ry="5.5" style="fill:var(--eye,#2b1622)"/>
+              <circle cx="39.4" cy="53.8" r="1.45" fill="#ffffff"/>
+              <circle cx="36.9" cy="57.8" r="0.7" fill="#ffffff" opacity="0.75"/>
+            </g>
+            <g class="cat-eye right">
+              <ellipse cx="62" cy="56" rx="4" ry="5.5" style="fill:var(--eye,#2b1622)"/>
+              <circle cx="63.4" cy="53.8" r="1.45" fill="#ffffff"/>
+              <circle cx="60.9" cy="57.8" r="0.7" fill="#ffffff" opacity="0.75"/>
+            </g>
+          </g>
+          <g class="cat-eyes-happy" aria-hidden="true">
+            <path d="M32.5 57.5 Q38 51.5 43.5 57.5" fill="none" stroke-width="2.9" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
+            <path d="M56.5 57.5 Q62 51.5 67.5 57.5" fill="none" stroke-width="2.9" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
+          </g>
+          <polygon points="46,64 54,64 50,69" style="fill:var(--eye,#2b1622)"/>
+          <path d="M50 69 Q46 74 42 72 M50 69 Q54 74 58 72" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
+          <path d="M24 62 L6 58 M24 67 L7 70 M76 62 L94 58 M76 67 L93 70" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--w2,#ffd1e3)"/>
+        </svg>
+        <span class="fab-label">Швидкі дії</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="shot-hint" id="shot-hint">Торкнись екрана, щоб вийти</div>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toast-text"></span>
+    <button class="toast-btn" id="toast-undo">Повернути</button>
+  </div>
+
+  <div class="backup-banner" id="backup-banner" hidden>
+    <span class="backup-banner-text">Пора зберегти копію: дані зберігаються лише на цьому пристрої.</span>
+    <button class="toast-btn" id="backup-banner-save">Зберегти копію</button>
+    <button class="backup-banner-close" id="backup-banner-close" aria-label="Закрити">✕</button>
+  </div>
+
+  <dialog id="payment-dialog">
+    <form id="payment-form">
+      <h3 id="payment-dialog-title" tabindex="-1" autofocus>Нова оплата</h3>
+
+      <label class="field">Учень
+        <select name="payStudent"></select>
+      </label>
+      <label class="field">Сума, ₴
+        <input name="payAmount" type="number" inputmode="numeric" min="1" step="1" required>
+      </label>
+      <div class="field-row">
+        <label class="field">Дата
+          <input name="payDate" type="date" required>
+        </label>
+        <label class="field">За місяць
+          <input name="payMonth" type="month" required>
+        </label>
+      </div>
+      <label class="field">Нотатка
+        <input name="payNote" autocomplete="off">
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="payment-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost danger full" id="payment-delete-btn" hidden>Видалити оплату</button>
+    </form>
+  </dialog>
+
+  <dialog id="lesson-dialog">
+    <form id="lesson-form">
+      <h3 id="lesson-dialog-title" tabindex="-1" autofocus>Новий урок</h3>
+
+      <label class="field">Хто
+        <select name="lessonTarget"></select>
+      </label>
+      <label class="field">Дата
+        <input name="lessonDate" type="date" required>
+      </label>
+      <div class="field-row">
+        <label class="field">Початок
+          <input name="lessonStart" type="time" required>
+        </label>
+        <label class="field">Тривалість
+          <select name="lessonDuration"></select>
+        </label>
+      </div>
+      <label class="field">Ціна з людини, ₴
+        <input name="lessonPrice" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <label class="field">Статус
+        <select name="lessonStatus">
+          <option value="planned">Заплановано</option>
+          <option value="done">Проведено</option>
+          <option value="cancelled">Скасовано</option>
+        </select>
+      </label>
+
+      <div class="field" id="attendance-section" hidden>Результат уроку
+        <div id="attendance-list"></div>
+        <div class="att-total" id="att-total"></div>
+      </div>
+
+      <div id="repeat-fields">
+        <label class="field">Повторювати
+          <select name="lessonRepeat">
+            <option value="none">Не повторювати</option>
+            <option value="1">Щотижня</option>
+            <option value="2">Раз на 2 тижні</option>
+          </select>
+        </label>
+        <label class="field" id="repeat-until-field" hidden>Повторювати до
+          <input name="lessonUntil" type="date">
+        </label>
+      </div>
+
+      <label class="check" id="apply-future-field" hidden>
+        <input type="checkbox" name="applyFuture">
+        <span>Змінити також усі наступні уроки серії</span>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="lesson-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost full" id="lesson-copy-btn" hidden>Скопіювати нагадування</button>
+      <button type="button" class="btn ghost full" id="lesson-extend-btn" hidden>Продовжити серію ще на 3 місяці</button>
+      <button type="button" class="btn ghost danger full" id="lesson-delete-btn" hidden>Видалити урок</button>
+      <button type="button" class="btn ghost danger full" id="lesson-delete-future-btn" hidden>Видалити цей і наступні</button>
+    </form>
+  </dialog>
+
+  <dialog id="student-dialog">
+    <form id="student-form">
+      <h3 id="dialog-title" tabindex="-1" autofocus>Новий учень</h3>
+
+      <label class="field">Ім'я
+        <input name="fullName" required autocomplete="off">
+      </label>
+      <label class="field">Телефон
+        <input name="phone" type="tel">
+      </label>
+      <label class="field">Рівень англійської
+        <select name="englishLevel">
+          <option value="">Не визначено</option>
+          <option>A1</option>
+          <option>A2</option>
+          <option>B1</option>
+          <option>B2</option>
+          <option>C1</option>
+          <option>C2</option>
+        </select>
+      </label>
+      <label class="field">Контакт батьків
+        <input name="parentContact">
+      </label>
+      <label class="field">Ціна за урок, ₴
+        <input name="defaultPrice" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <label class="field">Нотатка
+        <textarea name="note"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost full" id="archive-btn" hidden>В архів</button>
+    </form>
+  </dialog>
+
+  <dialog id="group-dialog">
+    <form id="group-form">
+      <h3 id="group-dialog-title" tabindex="-1" autofocus>Нова група</h3>
+
+      <label class="field">Назва
+        <input name="groupName" required autocomplete="off">
+      </label>
+      <label class="field">Ціна з людини за урок, ₴
+        <input name="groupPrice" type="number" inputmode="numeric" min="0" step="1">
+      </label>
+      <div class="field">Учні групи
+        <div class="checks" id="group-members"></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="group-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn">Зберегти</button>
+      </div>
+      <button type="button" class="btn ghost full" id="group-archive-btn" hidden>В архів</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-body">
+      <h3 id="confirm-title" tabindex="-1">Підтвердження</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="form-actions confirm-actions">
+        <button type="button" class="btn ghost" id="confirm-cancel-btn">Скасувати</button>
+        <button type="button" class="btn" id="confirm-ok-btn">Добре</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="vacation-dialog" aria-labelledby="vacation-title">
+    <form id="vacation-form">
+      <h3 id="vacation-title" tabindex="-1">Відпустка / канікули</h3>
+
+      <div class="field-row">
+        <label class="field">З дати
+          <input name="vacFrom" type="date" required>
+        </label>
+        <label class="field">По дату
+          <input name="vacTo" type="date" required>
+        </label>
+      </div>
+
+      <div class="field">Дія
+        <div class="segmented" id="vacation-mode">
+          <button type="button" class="seg active" data-vac-mode="cancel">Скасувати</button>
+          <button type="button" class="seg" data-vac-mode="move">Перенести</button>
+        </div>
+      </div>
+
+      <div class="field" id="vacation-shift-wrap" hidden>
+        <label class="field">На скільки днів вперед
+          <input name="vacShift" type="number" inputmode="numeric" min="1" max="60" step="1" value="7">
+        </label>
+        <div class="chips vac-chips" id="vacation-shift-chips">
+          <button type="button" class="chip" data-days="1">+1 дн</button>
+          <button type="button" class="chip active" data-days="7">+7 дн</button>
+          <button type="button" class="chip" data-days="14">+14 дн</button>
+          <button type="button" class="chip" data-days="21">+21 дн</button>
+        </div>
+      </div>
+
+      <p class="vac-preview" id="vacation-preview"></p>
+
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="vacation-cancel-btn">Скасувати</button>
+        <button type="submit" class="btn" id="vacation-apply-btn">Застосувати</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="db.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/people.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/finance.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/vacation.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>
