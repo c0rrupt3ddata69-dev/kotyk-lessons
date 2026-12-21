@@ -1388,3 +1388,7 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
   .fab svg { width: 32px; height: 32px; }
   .quick { bottom: calc(var(--nav-bottom) + 76px); }
 }
+
+/* ---------- Sliding screens must not widen the page ---------- */
+/* without this the zoomed page rescales and the tab bar jumps on iPhone */
+main, .cat-layer { overflow-x: clip; }
