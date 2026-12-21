@@ -1,3 +1,6 @@
+/* distance from the bottom edge to the tab bar: a smaller number puts it lower */
+:root { --nav-bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px)); }
+
 :root {
   --bg: #0f0f11;
   --card: #1a1a1e;
@@ -50,7 +53,7 @@ body {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: var(--nav-bottom);
   width: min(94%, 460px);
   height: 64px;
   background: var(--card);
@@ -117,7 +120,7 @@ body {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(100px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-bottom) + 90px);
   display: none;
   gap: 10px;
 }
@@ -967,7 +970,7 @@ dialog.closing::backdrop { animation: fade-out 0.22s forwards; }
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(98px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-bottom) + 88px);
   z-index: 60;
   display: flex;
   align-items: center;
@@ -1001,7 +1004,7 @@ html[data-theme="light"] .toast-btn { color: #ffb3d1; }
 .backup-banner {
   position: fixed;
   left: 50%;
-  bottom: calc(98px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-bottom) + 88px);
   z-index: 59;
   display: flex;
   align-items: center;
@@ -1257,7 +1260,7 @@ html, body { overscroll-behavior-x: none; }
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-bottom) + 66px);
   height: 96px;
   z-index: 5;
   pointer-events: none;
@@ -1371,3 +1374,17 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
 .butterfly svg { display: block; overflow: visible; fill: none; stroke: var(--cat-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .butterfly .wing { transform-origin: 13px 11px; animation: flap 0.26s ease-in-out infinite alternate; }
 @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
+
+/* ---------- Phone: tab bar in five equal columns ---------- */
+@media (max-width: 899px) {
+  .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px; }
+  .tab { justify-content: center; height: 52px; padding: 0; margin: 0 2px; }
+  .fab-slot { width: auto; }
+}
+
+/* ---------- Phone: the cat button sits inside the tab bar ---------- */
+@media (max-width: 899px) {
+  .fab { top: 5px; width: 52px; height: 52px; border: none; }
+  .fab svg { width: 32px; height: 32px; }
+  .quick { bottom: calc(var(--nav-bottom) + 76px); }
+}
