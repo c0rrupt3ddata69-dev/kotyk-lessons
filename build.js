@@ -11,7 +11,7 @@ const STATIC_ENTRIES = [
   'index.html',
   'style.css',
   'db.js',
-  'js',
+  'app.js',
   'sw.js',
   'manifest.webmanifest',
   'icon.svg',
