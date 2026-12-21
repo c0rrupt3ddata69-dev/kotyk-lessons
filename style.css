@@ -1273,11 +1273,13 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
 .tabbar { z-index: 20; }
 
 .cat-actor { position: absolute; left: 0; bottom: 0; width: var(--cat-w, 112px); will-change: transform; }
-.cat-hop.hopping { animation: cat-hop 0.56s cubic-bezier(0.3, 0.8, 0.5, 1) both; }
+.cat-hop.hopping { animation: cat-hop 0.75s linear both; }
 @keyframes cat-hop {
-  0% { transform: translate(0, 0); }
-  45% { transform: translate(26px, -32px); }
-  100% { transform: translate(50px, 0); }
+  0% { transform: translateY(0); }
+  25% { transform: translateY(-44px); }
+  50% { transform: translateY(-60px); }
+  75% { transform: translateY(-42px); }
+  100% { transform: translateY(0); }
 }
 .cat-ball { position: absolute; bottom: 4px; width: 22px; height: 22px; opacity: 0; }
 .cat-ball svg { display: block; fill: none; stroke: var(--cat-line); stroke-width: 1.6; stroke-linecap: round; }
@@ -1316,7 +1318,8 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
 .cat[data-pose="lick"] .pose-lick,
 .cat[data-pose="wash"] .pose-wash,
 .cat[data-pose="play"] .pose-play,
-.cat[data-pose="sleep"] .pose-sleep { display: inline; }
+.cat[data-pose="sleep"] .pose-sleep,
+.cat[data-pose="jump"] .pose-jump { display: inline; }
 .cat g { transform-box: view-box; }
 
 .cat[data-pose="walk"] .lg-a { animation: leg-swing var(--step, 0.74s) ease-in-out infinite; }
@@ -1359,3 +1362,12 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
 :where(:root[data-zoom="off"]) * {
   touch-action: pan-x pan-y;
 }
+
+/* ---------- Leap and butterflies ---------- */
+/* nose up on take-off, nose down on landing */
+.cat[data-pose="jump"] .pose-jump { transform-origin: 100px 75px; animation: leap-tilt 0.75s ease-in-out both; }
+@keyframes leap-tilt { 0% { transform: rotate(-24deg); } 50% { transform: rotate(-4deg); } 100% { transform: rotate(20deg); } }
+.butterfly { position: absolute; left: 0; bottom: 0; width: 26px; height: 22px; }
+.butterfly svg { display: block; overflow: visible; fill: none; stroke: var(--cat-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.butterfly .wing { transform-origin: 13px 11px; animation: flap 0.26s ease-in-out infinite alternate; }
+@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }

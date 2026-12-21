@@ -2296,6 +2296,7 @@ const CAT_PLAN = {
   lick: [["sit", 2], ["walk", 3]],
   wash: [["sit", 2], ["walk", 3]],
   play: [["walk", 1]],
+  hunt: [["sit", 2], ["walk", 2]],
   sleep: [["walk", 1]],
 };
 const CAT_DURATION = {
@@ -2305,6 +2306,7 @@ const CAT_DURATION = {
   lick: [3200, 5200],
   wash: [3200, 5200],
   play: [3400, 3400],
+  hunt: [3000, 3000],
   sleep: [6000, 11000],
 };
 
@@ -2369,9 +2371,96 @@ function stopCatMoving() {
 }
 
 function resetCatProps() {
+  cat.round = (cat.round || 0) + 1; // cancels delayed steps of the previous action
   catHop.classList.remove("hopping");
   catBall.classList.remove("show", "roll");
 }
+
+// run a step later, unless the cat has switched to something else
+function catLater(ms, step) {
+  const round = cat.round;
+  setTimeout(() => {
+    if (cat.running && cat.round === round) step();
+  }, ms);
+}
+
+const LEAP_MS = 750; // the same as cat-hop and leap-tilt in style.css
+
+function catLeap() {
+  setCatPose("jump");
+  catHop.classList.add("hopping");
+  cat.speed = (catWidth() * 1.1) / (LEAP_MS / 1000);
+  startCatMoving();
+  catLater(LEAP_MS, () => {
+    stopCatMoving();
+    catHop.classList.remove("hopping");
+    setCatPose("sit");
+  });
+}
+
+// ----- butterflies -----
+
+const BUTTERFLY_SVG =
+  '<svg viewBox="0 0 26 22"><g class="wing"><path d="M13,10 C8,0 0,1 2,8 C3,12 9,12 13,11 C8,12 4,15 6,19 C9,22 12,17 13,12"/>' +
+  '<path d="M13,10 C18,0 26,1 24,8 C23,12 17,12 13,11 C18,12 22,15 20,19 C17,22 14,17 13,12"/></g>' +
+  '<path d="M13,7 V16 M13,7 L10,3 M13,7 L16,3"/></svg>';
+
+// points are [x, height above the bottom, moment 0..1]
+function flyButterfly(points, duration) {
+  const node = el("div", "butterfly");
+  node.innerHTML = BUTTERFLY_SVG;
+  catLayer.append(node);
+  const flight = node.animate(
+    points.map(([x, y, offset]) => ({ transform: `translate(${x}px, ${-y}px)`, offset })),
+    { duration, fill: "both", easing: "linear" }
+  );
+  flight.onfinish = () => node.remove();
+}
+
+// just passing by, fluttering up and down
+function passingButterfly() {
+  const fromLeft = Math.random() < 0.5;
+  const start = fromLeft ? -40 : window.innerWidth + 10;
+  const end = fromLeft ? window.innerWidth + 10 : -40;
+  const points = [];
+  for (let i = 0; i <= 8; i++) {
+    points.push([start + ((end - start) * i) / 8, 50 + (i % 2) * 35 + Math.random() * 30, i / 8]);
+  }
+  flyButterfly(points, 8000 + Math.random() * 3000);
+}
+
+// the butterfly hovers in front of the cat, the cat crouches and leaps, the butterfly escapes upwards
+function catHuntSequence() {
+  const { min, max } = catBounds();
+  const width = catWidth();
+  if ((cat.dir > 0 ? max - cat.x : cat.x - min) < width * 1.2) cat.dir *= -1;
+  placeCat();
+  const x = cat.x + width / 2 + cat.dir * width * 1.2;
+  const high = width * 0.8;
+  const edge = cat.dir > 0 ? window.innerWidth + 10 : -40;
+  flyButterfly([
+    [edge, high + 50, 0],
+    [x + cat.dir * 40, high - 15, 0.25],
+    [x, high, 0.42],
+    [x - cat.dir * 8, high + 10, 0.52],
+    [x + cat.dir * 20, high + 110, 0.68],
+    [edge, high + 170, 1],
+  ], 4200);
+  setCatPose("play");
+  catLater(1750, catLeap);
+}
+
+function scheduleButterfly() {
+  setTimeout(() => {
+    if (cat.running && !catLayer.querySelector(".butterfly")) {
+      const awake = cat.state === "walk" || cat.state === "sit";
+      if (awake && Math.random() < 0.5) startCatState("hunt");
+      else passingButterfly();
+    }
+    scheduleButterfly();
+  }, 9000 + Math.random() * 14000);
+}
+scheduleButterfly();
 
 // the cat chases a ball of yarn, crouches, pounces and the ball rolls away
 function catPlaySequence() {
@@ -2386,22 +2475,12 @@ function catPlaySequence() {
   catBall.classList.add("show");
   setCatPose("play", "walk");
 
-  setTimeout(() => {
-    if (cat.state !== "play" || !cat.running) return;
-    setCatPose("walk", "run");
-    catHop.classList.add("hopping");
+  catLater(1700, () => {
     catBall.style.setProperty("--roll", `${cat.dir * 90}px`);
     catBall.style.setProperty("--spin", `${cat.dir * 520}deg`);
     catBall.classList.add("roll");
-    setTimeout(() => {
-      if (cat.state !== "play" || !cat.running) return;
-      catHop.classList.remove("hopping");
-      const { min: lo, max: hi } = catBounds();
-      cat.x = Math.max(lo, Math.min(hi, cat.x + cat.dir * 50));
-      placeCat();
-      setCatPose("sit");
-    }, 570);
-  }, 1700);
+    catLeap();
+  });
   return CAT_DURATION.play[0];
 }
 
@@ -2421,6 +2500,7 @@ function startCatState(name) {
     stopCatMoving();
     if (name === "sleep") cat.dir = 1;
     if (name === "play") duration = catPlaySequence();
+    else if (name === "hunt") catHuntSequence();
     else setCatPose(name);
   }
   placeCat();
@@ -2433,12 +2513,13 @@ function updateCat() {
     cat.running = true;
     const { min, max } = catBounds();
     cat.x = Math.max(min, Math.min(max, cat.x));
-    startCatState(cat.state === "play" ? "sit" : cat.state);
+    startCatState(cat.state === "play" || cat.state === "hunt" ? "sit" : cat.state);
   } else if (!active && cat.running) {
     cat.running = false;
     clearTimeout(cat.timer);
     stopCatMoving();
     resetCatProps();
+    catLayer.querySelectorAll(".butterfly").forEach((node) => node.remove());
   }
 }
 
