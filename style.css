@@ -3036,3 +3036,6 @@ body.shot-mode .copy-msg-btn {
 body:not(.shot-mode):has(#backup-banner:not([hidden])) .app {
   padding-bottom: calc(var(--nav-bottom) + 220px);
 }
+
+/* softer, flatter ears on the tab indicator: the base sits on the pill edge */
+.tab-ear { top: -10px; height: 13px; }

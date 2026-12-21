@@ -6,6 +6,7 @@ const dialogTitle = document.getElementById("dialog-title");
 const archiveButton = document.getElementById("archive-btn");
 
 let editingStudent = null;
+const clearArchiveButton = document.getElementById("clear-archive-btn");
 
 function renderStudents() {
   const byArchive = students
@@ -25,6 +26,7 @@ function renderStudents() {
   });
 
   studentsList.innerHTML = "";
+  clearArchiveButton.hidden = !(showArchived && byArchive.length > 0);
 
   if (visible.length === 0) {
     const filtered = Boolean(studentQuery) && byArchive.length > 0;
@@ -141,6 +143,7 @@ function renderGroups() {
   });
 
   studentsList.innerHTML = "";
+  clearArchiveButton.hidden = !(showArchived && byArchive.length > 0);
 
   if (visible.length === 0) {
     const filtered = Boolean(studentQuery) && byArchive.length > 0;
@@ -289,4 +292,98 @@ groupArchiveButton.addEventListener("click", async () => {
 
 document.getElementById("group-cancel-btn").addEventListener("click", () => {
   groupDialog.close();
+});
+
+// ---------- Clear archive ----------
+
+// Records with money history (payments, conducted lessons) are kept,
+// otherwise finance totals would change and backups would fail validation.
+function planArchiveCleanup(kind) {
+  const done = lessons.filter((lesson) => lesson.status === "done");
+
+  if (kind === "groups") {
+    const archived = groups.filter((group) => group.isArchived);
+    const removable = archived.filter((group) =>
+      !done.some((lesson) => lesson.targetType === "group" && lesson.targetId === group.id));
+    const ids = new Set(removable.map((group) => group.id));
+    return {
+      total: archived.length,
+      ids,
+      lessonIds: lessons
+        .filter((lesson) => lesson.targetType === "group" && ids.has(lesson.targetId))
+        .map((lesson) => lesson.id),
+      changedLessons: [],
+      changedGroups: [],
+    };
+  }
+
+  const archived = students.filter((student) => student.isArchived);
+  const removable = archived.filter((student) =>
+    !payments.some((payment) => payment.studentId === student.id) &&
+    !done.some((lesson) =>
+      (lesson.targetType === "student" && lesson.targetId === student.id) ||
+      lesson.attendances.some((item) => item.studentId === student.id)));
+  const ids = new Set(removable.map((student) => student.id));
+  const isOwn = (lesson) => lesson.targetType === "student" && ids.has(lesson.targetId);
+
+  return {
+    total: archived.length,
+    ids,
+    lessonIds: lessons.filter(isOwn).map((lesson) => lesson.id),
+    changedLessons: lessons
+      .filter((lesson) => !isOwn(lesson) && lesson.attendances.some((item) => ids.has(item.studentId)))
+      .map((lesson) => ({
+        ...lesson,
+        attendances: lesson.attendances.filter((item) => !ids.has(item.studentId)),
+      })),
+    changedGroups: groups
+      .filter((group) => group.studentIds.some((id) => ids.has(id)))
+      .map((group) => ({ ...group, studentIds: group.studentIds.filter((id) => !ids.has(id)) })),
+  };
+}
+
+// one transaction: either everything is removed or nothing
+async function applyArchiveCleanup(kind, plan) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(["students", "groups", "lessons"], "readwrite");
+    plan.ids.forEach((id) => tx.objectStore(kind).delete(id));
+    plan.lessonIds.forEach((id) => tx.objectStore("lessons").delete(id));
+    plan.changedLessons.forEach((lesson) => tx.objectStore("lessons").put(lesson));
+    plan.changedGroups.forEach((group) => tx.objectStore("groups").put(group));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(txFailure(tx, "Failed to clear archive"));
+    tx.onabort = () => reject(txFailure(tx, "Transaction aborted while clearing archive"));
+  });
+}
+
+clearArchiveButton.addEventListener("click", async () => {
+  const kind = mode; // "students" or "groups"
+  const plan = planArchiveCleanup(kind);
+  const kept = plan.total - plan.ids.size;
+
+  if (plan.ids.size === 0) {
+    await askAlert(
+      "Усі записи в архіві мають проведені уроки або оплати, тому залишаються для фінансів.",
+      "Нічого видаляти"
+    );
+    return;
+  }
+
+  const ok = await askConfirm(
+    `Назавжди видалити з архіву: ${plan.ids.size}?` +
+      (plan.lessonIds.length ? `\nРазом з ними уроків (не проведених): ${plan.lessonIds.length}.` : "") +
+      (kept ? `\nЗалишаться, бо мають історію: ${kept}.` : "") +
+      "\nСкасувати цю дію неможливо.",
+    { title: "Очистити архів", okText: "Видалити", danger: true }
+  );
+  if (!ok) return;
+
+  const saved = await safeDbWrite(
+    () => applyArchiveCleanup(kind, plan),
+    "Не вдалося очистити архів. Спробуй ще раз."
+  );
+  if (!saved) return;
+  await loadAll();
+  showToast(`Видалено з архіву: ${plan.ids.size}`);
 });

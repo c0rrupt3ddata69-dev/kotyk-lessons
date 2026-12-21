@@ -67,10 +67,10 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="cat" viewBox="0 0 100 100">
-        <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
-        <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
-        <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
-        <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+        <path d="M18 58 C18 45 17.5 31 20.5 24 Q22.5 19.5 27.5 21 C35 23.5 43 28 49 33 L50 58 Z" style="fill:var(--w1,#e5619b)"/>
+        <path d="M82 58 C82 45 82.5 31 79.5 24 Q77.5 19.5 72.5 21 C65 23.5 57 28 51 33 L50 58 Z" style="fill:var(--w1,#e5619b)"/>
+        <path d="M24 44 C23 37 23 30 24.5 27 Q25.5 25 28 26 C32 27.5 36 30 39 33 Q31 36 24 44 Z" style="fill:var(--w2,#f4a3c4)"/>
+        <path d="M76 44 C77 37 77 30 75.5 27 Q74.5 25 72 26 C68 27.5 64 30 61 33 Q69 36 76 44 Z" style="fill:var(--w2,#f4a3c4)"/>
         <ellipse cx="50" cy="58" rx="32" ry="28" style="fill:var(--w1,#e5619b)"/>
         <ellipse cx="38" cy="56" rx="3.5" ry="5" style="fill:var(--eye,#0f0f11)"/>
         <ellipse cx="62" cy="56" rx="3.5" ry="5" style="fill:var(--eye,#0f0f11)"/>
@@ -175,13 +175,13 @@
         <g class="sc-head-group">
           <!-- Left ear -->
           <g class="sc-ear sc-ear-l">
-            <path d="M40 84 Q34 38 45 27 Q62 34 80 62 Z" fill="url(#splashHeadGrad)"/>
-            <path d="M49 75 Q46 47 51 40 Q62 46 72 64 Z" fill="url(#splashInnerEar)"/>
+            <path d="M34 102 C34 80 33 58 38 47 Q41 40 49 42 C62 46 73 53 82 60 L90 102 Z" fill="url(#splashHeadGrad)"/>
+            <path d="M44 77 C43 66 43 55 45.5 51 Q47 48 51 49.5 C58 52 64 56 69 61 Q55 66 44 77 Z" fill="url(#splashInnerEar)"/>
           </g>
           <!-- Right ear -->
           <g class="sc-ear sc-ear-r">
-            <path d="M140 84 Q146 38 135 27 Q118 34 100 62 Z" fill="url(#splashHeadGrad)"/>
-            <path d="M131 75 Q134 47 129 40 Q118 46 108 64 Z" fill="url(#splashInnerEar)"/>
+            <path d="M146 102 C146 80 147 58 142 47 Q139 40 131 42 C118 46 107 53 98 60 L90 102 Z" fill="url(#splashHeadGrad)"/>
+            <path d="M136 77 C137 66 137 55 134.5 51 Q133 48 129 49.5 C122 52 116 56 111 61 Q125 66 136 77 Z" fill="url(#splashInnerEar)"/>
           </g>
 
           <!-- Head base -->
@@ -386,10 +386,10 @@
           <circle class="hat-brim-puff" cx="66" cy="34.5" r="5.5"/>
         </svg>
         <svg class="logo-ears" viewBox="0 0 100 100" aria-hidden="true">
-          <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
-          <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
-          <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
-          <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+          <path d="M18 58 C18 45 17.5 31 20.5 24 Q22.5 19.5 27.5 21 C35 23.5 43 28 49 33 L50 58 Z" style="fill:var(--w1,#e5619b)"/>
+          <path d="M82 58 C82 45 82.5 31 79.5 24 Q77.5 19.5 72.5 21 C65 23.5 57 28 51 33 L50 58 Z" style="fill:var(--w1,#e5619b)"/>
+          <path d="M24 44 C23 37 23 30 24.5 27 Q25.5 25 28 26 C32 27.5 36 30 39 33 Q31 36 24 44 Z" style="fill:var(--w2,#f4a3c4)"/>
+          <path d="M76 44 C77 37 77 30 75.5 27 Q74.5 25 72 26 C68 27.5 64 30 61 33 Q69 36 76 44 Z" style="fill:var(--w2,#f4a3c4)"/>
         </svg>
       </span>
       <h1 class="brand-title">
@@ -512,6 +512,7 @@
           </div>
         </div>
         <div class="list" id="students-list"></div>
+        <button type="button" class="link-btn" id="clear-archive-btn" hidden>Очистити архів</button>
       </section>
 
       <section class="screen" id="screen-finance">
@@ -605,12 +606,12 @@
     <nav class="tabbar">
       <span class="tab-indicator" id="tab-indicator">
         <svg class="tab-ear left" viewBox="0 0 22 18" aria-hidden="true">
-          <path class="ear-outer" d="M2 18 C2 13, 3 5.5, 6.2 2.4 C7.7 0.9, 9.6 1.2, 11.4 3.4 L20.5 18 Z"/>
-          <path class="ear-inner" d="M6.2 15.6 C6.3 12.2, 6.8 8, 8.2 6.2 C9 5.3, 9.9 5.6, 10.8 7.2 L15.2 15.6 Z"/>
+          <path class="ear-outer" d="M0.5 16 C3 13 3 8 5 5.5 Q6.8 3.6 9.8 4.8 C14.5 7 18 12 21.5 16"/>
+          <path class="ear-inner" d="M5 13.5 C5.5 11 5.5 8.8 6.7 7.6 Q7.8 6.7 9.4 7.5 C12 9 14 11.2 15.5 13.5 Z"/>
         </svg>
         <svg class="tab-ear right" viewBox="0 0 22 18" aria-hidden="true">
-          <path class="ear-outer" d="M20 18 C20 13, 19 5.5, 15.8 2.4 C14.3 0.9, 12.4 1.2, 10.6 3.4 L1.5 18 Z"/>
-          <path class="ear-inner" d="M15.8 15.6 C15.7 12.2, 15.2 8, 13.8 6.2 C13 5.3, 12.1 5.6, 11.2 7.2 L6.8 15.6 Z"/>
+          <path class="ear-outer" d="M21.5 16 C19 13 19 8 17 5.5 Q15.2 3.6 12.2 4.8 C7.5 7 4 12 0.5 16"/>
+          <path class="ear-inner" d="M17 13.5 C16.5 11 16.5 8.8 15.3 7.6 Q14.2 6.7 12.6 7.5 C10 9 8 11.2 6.5 13.5 Z"/>
         </svg>
       </span>
       <div class="side-brand">
@@ -630,10 +631,10 @@
             <circle class="hat-brim-puff" cx="66" cy="34.5" r="5.5"/>
           </svg>
           <svg class="logo-ears" viewBox="0 0 100 100" aria-hidden="true">
-            <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#e5619b)"/>
-            <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#e5619b)"/>
-            <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#f4a3c4)"/>
-            <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#f4a3c4)"/>
+            <path d="M18 58 C18 45 17.5 31 20.5 24 Q22.5 19.5 27.5 21 C35 23.5 43 28 49 33 L50 58 Z" style="fill:var(--w1,#e5619b)"/>
+            <path d="M82 58 C82 45 82.5 31 79.5 24 Q77.5 19.5 72.5 21 C65 23.5 57 28 51 33 L50 58 Z" style="fill:var(--w1,#e5619b)"/>
+            <path d="M24 44 C23 37 23 30 24.5 27 Q25.5 25 28 26 C32 27.5 36 30 39 33 Q31 36 24 44 Z" style="fill:var(--w2,#f4a3c4)"/>
+            <path d="M76 44 C77 37 77 30 75.5 27 Q74.5 25 72 26 C68 27.5 64 30 61 33 Q69 36 76 44 Z" style="fill:var(--w2,#f4a3c4)"/>
           </svg>
         </span>
         <span class="brand-title">
@@ -679,10 +680,10 @@
       </button>
       <button class="fab" id="fab" aria-label="Швидкі дії">
         <svg class="fab-cat" viewBox="0 0 100 100" aria-hidden="true">
-          <polygon points="19,46 21,13 46,31" style="fill:var(--w1,#ffffff)"/>
-          <polygon points="81,46 79,13 54,31" style="fill:var(--w1,#ffffff)"/>
-          <polygon points="26,38 27,23 38,32" style="fill:var(--w2,#ffd1e3)"/>
-          <polygon points="74,38 73,23 62,32" style="fill:var(--w2,#ffd1e3)"/>
+          <path d="M18 58 C18 45 17.5 31 20.5 24 Q22.5 19.5 27.5 21 C35 23.5 43 28 49 33 L50 58 Z" style="fill:var(--w1,#ffffff)"/>
+          <path d="M82 58 C82 45 82.5 31 79.5 24 Q77.5 19.5 72.5 21 C65 23.5 57 28 51 33 L50 58 Z" style="fill:var(--w1,#ffffff)"/>
+          <path d="M24 44 C23 37 23 30 24.5 27 Q25.5 25 28 26 C32 27.5 36 30 39 33 Q31 36 24 44 Z" style="fill:var(--w2,#ffd1e3)"/>
+          <path d="M76 44 C77 37 77 30 75.5 27 Q74.5 25 72 26 C68 27.5 64 30 61 33 Q69 36 76 44 Z" style="fill:var(--w2,#ffd1e3)"/>
           <ellipse cx="50" cy="58" rx="32" ry="28" style="fill:var(--w1,#ffffff)"/>
           <ellipse class="cat-blush" cx="29" cy="64" rx="5.5" ry="3.2"/>
           <ellipse class="cat-blush" cx="71" cy="64" rx="5.5" ry="3.2"/>
