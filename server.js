@@ -13,7 +13,6 @@ const ALLOWED_FILES = new Set([
   'index.html',
   'style.css',
   'db.js',
-  'app.js',
   'sw.js',
   'manifest.webmanifest',
   'icon.svg',
@@ -40,6 +39,15 @@ app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-cache');
   next();
 });
+
+app.use('/js', express.static(path.join(__dirname, 'js'), {
+  index: false,
+  dotfiles: 'ignore',
+  setHeaders(res, filePath) {
+    const ext = path.extname(filePath).toLowerCase();
+    if (MIME_TYPES[ext]) res.setHeader('Content-Type', MIME_TYPES[ext]);
+  },
+}));
 
 app.use('/fonts', express.static(path.join(__dirname, 'fonts'), {
   index: false,

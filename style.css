@@ -1892,7 +1892,6 @@ body::before {
     radial-gradient(64vw 46vh at 84% 8%, var(--ambient-3), transparent 68%),
     radial-gradient(82vw 48vh at 24% 92%, var(--ambient-4), transparent 70%);
 }
-body.shot-mode::before { display: none; }
 
 /* Frosted glass cards & panels */
 :is(.fin-hero, .fin-card, .st-card, .more-card, .student-card, .lesson-row, .pay-row, .cal, .place-bar),
@@ -2090,14 +2089,10 @@ html[data-theme="light"] .backup-banner .toast-btn {
   border-color: color-mix(in srgb, var(--pink) 55%, var(--glass-border));
 }
 
-/* Keep screenshot reports crisp and opaque */
-body.shot-mode :is(.st-card, .lesson-row),
-html[data-theme="light"] body.shot-mode :is(.st-card, .lesson-row) {
-  background: var(--card);
-  border-color: var(--line);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: var(--shadow);
+/* Hide floating overlays in screenshot mode while keeping full glass styling */
+body.shot-mode .backup-banner,
+body.shot-mode .toast {
+  display: none !important;
 }
 
 /* Desktop sidebar and centered modal adjustments */
@@ -2578,13 +2573,11 @@ html:not([data-theme="light"]) .g-bulb::before {
   86%      { opacity: 0.96; transform: scale(1.02); }
 }
 
-/* Turned off via Settings or screenshot mode */
-html[data-garland="off"] .brand-snow,
-body.shot-mode .brand-snow {
+/* Turned off via Settings */
+html[data-garland="off"] .brand-snow {
   display: none !important;
 }
-html[data-garland="off"] .brand-title,
-body.shot-mode .brand-title {
+html[data-garland="off"] .brand-title {
   padding-bottom: 0;
 }
 
@@ -2673,11 +2666,9 @@ html:not([data-theme="light"]) .santa-hat .hat-pom {
   92%           { transform: rotate(3deg); }
 }
 
-/* Tied to the same Settings toggle ("Святковий декор") and screenshot mode */
+/* Tied to the same Settings toggle ("Святковий декор") */
 html[data-garland="off"] .santa-hat,
-html[data-garland="off"] .logo-ears,
-body.shot-mode .santa-hat,
-body.shot-mode .logo-ears {
+html[data-garland="off"] .logo-ears {
   display: none !important;
 }
 html[data-motion="off"] .santa-hat .hat-pom-group {
@@ -2859,6 +2850,176 @@ html[data-theme="light"] .mchip.cancelled {
 }
 .confirm-actions .btn.confirm-danger:active {
   filter: brightness(0.92);
+}
+
+/* Search & level filter controls */
+.students-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-box .search-ico {
+  position: absolute;
+  left: 12px;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 36px 10px 36px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-field);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  backdrop-filter: var(--glass-blur-soft);
+}
+.search-box input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.search-box input:focus {
+  border-color: var(--pink);
+  box-shadow:
+    0 0 0 3px var(--pink-tint),
+    inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.search-box input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-clear {
+  position: absolute;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: var(--glass-control);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.search-clear[hidden] { display: none; }
+.search-clear:active { transform: scale(0.9); }
+
+.level-chips {
+  gap: 6px;
+}
+.level-chips[hidden] { display: none; }
+.level-chips .chip {
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
+/* Calendar working hours setting */
+.hours-row {
+  margin-top: 4px;
+}
+.hours-row .field {
+  margin: 0;
+}
+.hours-hint {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+/* Copy message buttons (Finance debt row & Lessons summary card) */
+.fin-row-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.fin-row-wrap .student-card {
+  flex: 1;
+  min-width: 0;
+}
+.copy-msg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-sheen), var(--glass-control);
+  color: var(--pink-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  backdrop-filter: var(--glass-blur-soft);
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+  transition: transform 0.14s ease;
+}
+.copy-msg-btn .ico {
+  width: 15px;
+  height: 15px;
+}
+.copy-msg-btn:active {
+  transform: scale(0.94);
+}
+.st-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.st-head-row .copy-msg-btn {
+  padding: 6px 10px;
+  border-radius: 12px;
+}
+body.shot-mode .copy-msg-btn {
+  display: none !important;
+}
+
+/* Vacation / bulk cancel & reschedule dialog */
+.vac-chips {
+  margin-top: 8px;
+  gap: 6px;
+}
+.vac-chips .chip {
+  padding: 6px 11px;
+  font-size: 12px;
+}
+.vac-preview {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-field);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.vac-preview.warn {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--glass-border));
+  color: var(--bad);
+}
+#vacation-apply-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 
