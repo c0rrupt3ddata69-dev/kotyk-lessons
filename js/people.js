@@ -10,10 +10,9 @@ let editingStudent = null;
 function renderStudents() {
   const byArchive = students
     .filter((student) => student.isArchived === showArchived)
-    .sort((a, b) => a.name.localeCompare(b.name, "uk"));
+    .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "uk"));
 
   const visible = byArchive.filter((student) => {
-    if (studentLevel !== "all" && student.englishLevel !== studentLevel) return false;
     if (!studentQuery) return true;
     const haystack = [
       student.name,
@@ -28,7 +27,7 @@ function renderStudents() {
   studentsList.innerHTML = "";
 
   if (visible.length === 0) {
-    const filtered = Boolean(studentQuery || studentLevel !== "all") && byArchive.length > 0;
+    const filtered = Boolean(studentQuery) && byArchive.length > 0;
     const text = filtered
       ? "Нікого не знайдено за цими фільтрами"
       : showArchived
@@ -46,10 +45,10 @@ function renderStudents() {
       student.defaultPrice ? `${student.defaultPrice} ₴` : "",
     ].filter(Boolean).join(" · ");
 
-    info.append(el("div", "name", student.name));
+    info.append(el("div", "name", student.name || "Без імені"));
     if (meta) info.append(el("div", "meta", meta));
 
-    card.append(el("div", "avatar", student.name[0].toUpperCase()), info);
+    card.append(el("div", "avatar", (String(student.name || "")[0] || "?").toUpperCase()), info);
     card.addEventListener("click", () => openStudentForm(student));
     studentsList.append(card);
   });
@@ -78,6 +77,11 @@ function openStudentForm(student = null) {
 studentForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const fields = studentForm.elements;
+
+  if (!fields.fullName.value.trim()) {
+    await askAlert("Вкажи ім'я учня.", "Перевір дані");
+    return;
+  }
 
   const student = {
     ...(editingStudent || {}),
@@ -157,10 +161,10 @@ function renderGroups() {
       group.price ? `${group.price} ₴ з людини` : "",
     ].filter(Boolean).join(" · ");
 
-    info.append(el("div", "name", group.name));
+    info.append(el("div", "name", group.name || "Без назви"));
     info.append(el("div", "meta", meta));
 
-    card.append(el("div", "avatar group", group.name[0].toUpperCase()), info);
+    card.append(el("div", "avatar group", (group.name[0] || "?").toUpperCase()), info);
     card.addEventListener("click", () => openGroupForm(group));
     studentsList.append(card);
   });
@@ -209,6 +213,11 @@ function openGroupForm(group = null) {
 groupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const fields = groupForm.elements;
+
+  if (!fields.groupName.value.trim()) {
+    await askAlert("Вкажи назву групи.", "Перевір дані");
+    return;
+  }
 
   const selectedIds = Array.from(groupMembers.querySelectorAll("input:checked"))
     .map((checkbox) => Number(checkbox.value));

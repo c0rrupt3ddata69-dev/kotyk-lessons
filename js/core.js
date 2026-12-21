@@ -340,8 +340,6 @@ const toggleArchiveButton = document.getElementById("toggle-archive");
 const modeButtons = document.querySelectorAll("#students-mode .seg");
 const studentsSearchInput = document.getElementById("students-search");
 const studentsSearchClear = document.getElementById("students-search-clear");
-const studentsLevelFilter = document.getElementById("students-level-filter");
-const studentsLevelChips = document.querySelectorAll("#students-level-filter .chip");
 
 let students = [];
 let groups = [];
@@ -352,7 +350,6 @@ let groupsById = new Map();
 let mode = "students";
 let showArchived = false;
 let studentQuery = "";
-let studentLevel = "all";
 let calView = "month";                 // "month", "week" or "day"
 let lastPop = null;                    // lessons that just appeared / moved (for a small animation)
 let lastPopTimer = null;
@@ -409,7 +406,6 @@ function setMode(newMode) {
   modeButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.mode === mode);
   });
-  studentsLevelFilter.hidden = mode !== "students";
   studentsSearchInput.placeholder = mode === "students"
     ? "Пошук за ім'ям, телефоном, рівнем..."
     : "Пошук групи...";
@@ -446,14 +442,6 @@ studentsSearchClear.addEventListener("click", () => {
   studentsSearchClear.hidden = true;
   studentsSearchInput.focus();
   renderList();
-});
-
-studentsLevelChips.forEach((chip) => {
-  chip.addEventListener("click", () => {
-    studentLevel = chip.dataset.level;
-    studentsLevelChips.forEach((item) => item.classList.toggle("active", item === chip));
-    renderList();
-  });
 });
 
 document.getElementById("add-student-btn").addEventListener("click", () => {
