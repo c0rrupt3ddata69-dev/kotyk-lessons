@@ -1352,3 +1352,10 @@ html[data-cat="back"] .cat-layer { z-index: 0; }
 .cat[data-pose="sleep"] .breathe { animation: breathe 3.2s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.05); } }
 .cat[data-pose="sleep"] .t-sleep { animation: tail-sit 3.6s ease-in-out infinite; }
+
+/* ---------- Zoom lock ---------- */
+/* :where() keeps specificity at zero, so swipe rules (pan-y, none) still win */
+:where(:root[data-zoom="off"]),
+:where(:root[data-zoom="off"]) * {
+  touch-action: pan-x pan-y;
+}

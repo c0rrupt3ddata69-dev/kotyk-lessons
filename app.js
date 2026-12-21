@@ -466,9 +466,27 @@ groupForm.addEventListener("submit", async (event) => {
   };
 
   await dbPut("groups", group);
+  if (group.id) await syncGroupLessons(group);
   groupDialog.close();
   await loadAll();
 });
+
+// future planned lessons get the new member list; past and conducted ones stay as they were
+async function syncGroupLessons(group) {
+  groupsById.set(group.id, group);
+  const today = toDateKey(new Date());
+  const updated = lessons
+    .filter((lesson) =>
+      lesson.targetType === "group" &&
+      lesson.targetId === group.id &&
+      lesson.status === "planned" &&
+      lesson.date >= today)
+    .map((lesson) => ({
+      ...lesson,
+      attendances: buildAttendances("group", group.id, lesson.price, lesson.attendances),
+    }));
+  await dbPutMany("lessons", updated);
+}
 
 groupArchiveButton.addEventListener("click", async () => {
   editingGroup.isArchived = !editingGroup.isArchived;
@@ -1497,7 +1515,17 @@ function computeFinance(monthKey, scope) {
     }
   });
 
-  return { earned, expected, paid, debt: earned - paid, perStudent };
+  let owed = 0;
+  let over = 0;
+  perStudent.forEach((value) => {
+    const balance = value.earned - value.paid;
+    if (balance > 0) owed += balance;
+    else over -= balance;
+  });
+  // any debt is shown first; an overpayment only when nobody owes anything
+  const debt = owed > 0 ? owed : -over;
+
+  return { earned, expected, paid, debt, perStudent };
 }
 
 let showAllStudents = false;
@@ -2027,7 +2055,7 @@ function renderLessonsList() {
   const totals = studentId === null
     ? { earned: data.earned, paid: data.paid }
     : (data.perStudent.get(studentId) || { earned: 0, paid: 0 });
-  const debt = totals.earned - totals.paid;
+  const debt = studentId === null ? data.debt : totals.earned - totals.paid;
   const paidLessons = lessons.filter((lesson) => {
     if (lesson.status !== "done" || !inPeriod(lesson.date) || !involves(lesson)) return false;
     if (studentId === null) return true;
@@ -2193,6 +2221,61 @@ themeButtons.forEach((button) => {
 });
 lightQuery.addEventListener("change", applyTheme);
 applyTheme();
+
+// ---------- Page zoom (allowed / locked) ----------
+
+const ZOOM_KEY = "kotyk-zoom";
+const zoomButtons = document.querySelectorAll("#zoom-mode .seg");
+const viewportMeta = document.querySelector('meta[name="viewport"]');
+const VIEWPORT_BASE = "width=device-width, initial-scale=1, viewport-fit=cover";
+
+function zoomLocked() {
+  return document.documentElement.dataset.zoom === "off";
+}
+
+function applyZoom(value) {
+  const off = value === "off";
+  document.documentElement.dataset.zoom = off ? "off" : "on";
+  viewportMeta.content = off
+    ? `${VIEWPORT_BASE}, maximum-scale=1, user-scalable=no`
+    : VIEWPORT_BASE;
+  zoomButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.zoomMode === (off ? "off" : "on"));
+  });
+}
+
+zoomButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(ZOOM_KEY, button.dataset.zoomMode);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
+    applyZoom(button.dataset.zoomMode);
+  });
+});
+
+// iOS Safari ignores user-scalable=no, so the pinch gesture is blocked here too
+function blockZoom(event) {
+  if (zoomLocked()) event.preventDefault();
+}
+document.addEventListener("gesturestart", blockZoom, { passive: false });
+document.addEventListener("gesturechange", blockZoom, { passive: false });
+document.addEventListener("touchmove", (event) => {
+  if (event.touches.length > 1) blockZoom(event);
+}, { passive: false });
+// laptop: trackpad pinch and Ctrl + wheel arrive as wheel events with ctrlKey
+document.addEventListener("wheel", (event) => {
+  if (event.ctrlKey) blockZoom(event);
+}, { passive: false });
+
+let storedZoom = null;
+try {
+  storedZoom = localStorage.getItem(ZOOM_KEY);
+} catch {
+  storedZoom = null;
+}
+applyZoom(storedZoom);
 
 // ---------- Cat mascot ----------
 

@@ -1,9 +1,8 @@
 // Kotyk Lessons: offline support.
 // Same-origin files: network first (so updates arrive), cache as a fallback.
-// The cache name is versioned automatically from the service worker's
-// file timestamp, so every redeploy of sw.js rotates and purges the old cache.
+// Bump the version by hand when old cached files have to be dropped.
 
-const CACHE = "kotyk-lessons-" + new Date().toISOString().slice(0, 10).replaceAll("-", "");
+const CACHE = "kotyk-lessons-v2";
 const ASSETS = [
   "./",
   "index.html",
@@ -55,7 +54,8 @@ self.addEventListener("fetch", (event) => {
         .then((response) => saveToCache(request, response))
         .catch(() =>
           caches.match(request, { ignoreSearch: true })
-            .then((cached) => cached || caches.match("index.html"))
+            .then((cached) =>
+              cached || (request.mode === "navigate" ? caches.match("index.html") : Response.error()))
         )
     );
   }
