@@ -1582,14 +1582,17 @@ html[data-motion="off"] .shot-hint { display: none !important; }
   .mhead { font-size: 12px; }
   .mcell {
     align-items: stretch;
-    height: 124px;
+    height: auto;
+    min-height: 124px;
+    min-width: 0;
+    overflow: hidden;
     padding: 7px 7px 6px;
     gap: 6px;
     text-align: left;
   }
   .mnum { align-self: flex-start; font-size: 14px; min-width: 24px; height: 24px; line-height: 24px; }
   .dots { display: none; }
-  .mchips { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .mchips { display: flex; flex-direction: column; gap: 3px; width: 100%; min-width: 0; overflow: hidden; }
   .mchip {
     padding: 2px 7px;
     border-radius: 7px;
@@ -1657,7 +1660,7 @@ html[data-motion="off"] .shot-hint { display: none !important; }
   #students-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 
   /* month cells grow with the window height */
-  .mcell { height: clamp(104px, calc((100vh - 360px) / var(--weeks, 5)), 220px); }
+  .mcell { height: auto; min-height: clamp(118px, calc((100vh - 360px) / var(--weeks, 5)), 220px); }
   .mchip { font-size: clamp(11.5px, 0.8vw, 14px); padding: 3px 8px; }
   .cal.single-day { max-width: 900px; }
   .place-bar { max-width: none; }
@@ -3772,6 +3775,12 @@ html[data-style="minimal"] .cal-col.drop {
 @media (min-width: 900px) {
   html[data-style="minimal"] .mgrid {
     gap: 3px;
+  }
+  html[data-style="minimal"] .mcell {
+    height: auto;
+    min-height: clamp(118px, calc((100vh - 360px) / var(--weeks, 5)), 220px);
+    min-width: 0;
+    overflow: hidden;
   }
   html[data-style="minimal"] .cal-days,
   html[data-style="minimal"] .cal-body {
