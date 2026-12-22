@@ -19,8 +19,17 @@
         var light = mode === "light" ||
           (mode === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        var styleMode = localStorage.getItem("kotyk-style") === "minimal" ? "minimal" : "classic";
+        document.documentElement.dataset.style = styleMode;
         var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute("content", light ? "#c93573" : "#0f0f11");
+        if (metaTheme) {
+          metaTheme.setAttribute(
+            "content",
+            styleMode === "minimal"
+              ? (light ? "#fdf5f8" : "#1e161d")
+              : (light ? "#c93573" : "#0f0f11")
+          );
+        }
         var storedMotion = localStorage.getItem("kotyk-motion");
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var motionOn = storedMotion ? storedMotion === "on" : !reduce;
@@ -29,6 +38,7 @@
         document.documentElement.dataset.garland = garland === "off" ? "off" : "on";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
+        document.documentElement.dataset.style = "classic";
         document.documentElement.dataset.garland = "on";
       }
     })();
@@ -64,6 +74,7 @@
       unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }
   </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -85,7 +96,7 @@
   </svg>
 
   <div class="splash" id="splash" aria-hidden="true">
-    <div class="splash-scene">
+    <div class="splash-scene splash-classic">
       <div class="splash-halo"></div>
 
       <!-- Flying butterflies -->
@@ -251,6 +262,121 @@
 
       <div class="splash-wordmark">Kotyk Lessons</div>
     </div>
+
+    <!-- Minimal atmospheric outline splash scene -->
+    <div class="splash-scene splash-minimal">
+      <div class="splash-halo ms-halo"></div>
+
+      <!-- Outline butterflies -->
+      <span class="splash-butterfly ms-bf bf-1">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z"/>
+          </g>
+          <path class="ms-bf-body" d="M20 11 V23 M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4"/>
+        </svg>
+      </span>
+      <span class="splash-butterfly ms-bf bf-2">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z"/>
+          </g>
+          <path class="ms-bf-body" d="M20 11 V23 M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4"/>
+        </svg>
+      </span>
+      <span class="splash-butterfly ms-bf bf-3">
+        <svg viewBox="0 0 40 32" fill="none">
+          <g class="bf-wing bf-wing-l">
+            <path d="M20 17 C13 4 2 5 4 16 C5 22 14 23 20 18 Z"/>
+            <path d="M20 18 C13 19 6 24 10 29 C14 32 19 26 20 19 Z"/>
+          </g>
+          <g class="bf-wing bf-wing-r">
+            <path d="M20 17 C27 4 38 5 36 16 C35 22 26 23 20 18 Z"/>
+            <path d="M20 18 C27 19 34 24 30 29 C26 32 21 26 20 19 Z"/>
+          </g>
+          <path class="ms-bf-body" d="M20 11 V23 M19.5 11 Q16 5 14 4 M20.5 11 Q24 5 26 4"/>
+        </svg>
+      </span>
+
+      <!-- Outline floating hearts -->
+      <span class="splash-heart ms-heart sh-1"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart ms-heart sh-2"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart ms-heart sh-3"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart ms-heart sh-4"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart ms-heart sh-5"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+      <span class="splash-heart ms-heart sh-6"><svg viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.8 2.6 4.7 6.7 4.2c2.2-.3 4.2.9 5.3 2.7 1.1-1.8 3.1-3 5.3-2.7 4.1.5 6 4.6 4.2 7.9C19.2 16.4 12 21 12 21z"/></svg></span>
+
+      <!-- Minimal sparkles -->
+      <span class="splash-sparkle ms-sparkle sp-1"></span>
+      <span class="splash-sparkle ms-sparkle sp-2"></span>
+      <span class="splash-sparkle ms-sparkle sp-3"></span>
+      <span class="splash-sparkle ms-sparkle sp-4"></span>
+
+      <!-- Hero animated minimal contour cat head -->
+      <svg class="splash-cat-svg ms-cat-svg" viewBox="0 0 180 180" fill="none">
+        <g class="sc-head-group">
+          <g class="sc-ear sc-ear-l">
+            <path class="ms-cat-fur" d="M34 102 C34 80 33 58 38 47 Q41 40 49 42 C62 46 73 53 82 60 L90 102 Z"/>
+            <path class="ms-cat-inner" d="M44 77 C43 66 43 55 45.5 51 Q47 48 51 49.5 C58 52 64 56 69 61 Q55 66 44 77 Z"/>
+          </g>
+          <g class="sc-ear sc-ear-r">
+            <path class="ms-cat-fur" d="M146 102 C146 80 147 58 142 47 Q139 40 131 42 C118 46 107 53 98 60 L90 102 Z"/>
+            <path class="ms-cat-inner" d="M136 77 C137 66 137 55 134.5 51 Q133 48 129 49.5 C122 52 116 56 111 61 Q125 66 136 77 Z"/>
+          </g>
+          <ellipse class="ms-cat-fur" cx="90" cy="102" rx="56" ry="49"/>
+          <ellipse class="sc-cheek sc-cheek-l ms-cheek" cx="55" cy="113" rx="11" ry="6"/>
+          <ellipse class="sc-cheek sc-cheek-r ms-cheek" cx="125" cy="113" rx="11" ry="6"/>
+          <g class="sc-eyes-open">
+            <g class="sc-eye sc-eye-l">
+              <ellipse class="ms-cat-eye" cx="68" cy="99" rx="6.6" ry="8.8"/>
+              <g class="sc-pupil">
+                <circle cx="65.8" cy="95" r="2.6" fill="#ffffff"/>
+              </g>
+            </g>
+            <g class="sc-eye sc-eye-r">
+              <ellipse class="ms-cat-eye" cx="112" cy="99" rx="6.6" ry="8.8"/>
+              <g class="sc-pupil">
+                <circle cx="109.8" cy="95" r="2.6" fill="#ffffff"/>
+              </g>
+            </g>
+          </g>
+          <g class="sc-eyes-happy">
+            <path class="ms-cat-line" d="M59 102 Q68 90 77 102" stroke-width="3.4" stroke-linecap="round"/>
+            <path class="ms-cat-line" d="M103 102 Q112 90 121 102" stroke-width="3.4" stroke-linecap="round"/>
+          </g>
+          <g class="sc-nose">
+            <path class="ms-cat-eye" d="M84.5 109 Q90 106.5 95.5 109 Q94.5 113.5 90 115.8 Q85.5 113.5 84.5 109 Z"/>
+          </g>
+          <path class="sc-mouth sc-mouth-w ms-cat-line" d="M90 115.8 Q84 125 76 120.5 M90 115.8 Q96 125 104 120.5" stroke-width="2.6" stroke-linecap="round"/>
+          <g class="sc-mouth-happy">
+            <path class="ms-mouth-fill" d="M85.5 119.5 Q90 128.5 94.5 119.5 Z"/>
+            <path class="ms-cat-line" d="M90 115.8 Q83 126.5 74 120.5 M90 115.8 Q97 126.5 106 120.5" stroke-width="2.8" stroke-linecap="round"/>
+          </g>
+          <g class="sc-whiskers sc-whiskers-l">
+            <path class="ms-whisker" d="M44 108 Q26 104 13 100"/>
+            <path class="ms-whisker" d="M43 115 Q25 115 11 117"/>
+            <path class="ms-whisker" d="M45 122 Q29 126 16 132"/>
+          </g>
+          <g class="sc-whiskers sc-whiskers-r">
+            <path class="ms-whisker" d="M136 108 Q154 104 167 100"/>
+            <path class="ms-whisker" d="M137 115 Q155 115 169 117"/>
+            <path class="ms-whisker" d="M135 122 Q151 126 164 132"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="splash-wordmark ms-wordmark">Kotyk Lessons</div>
+    </div>
   </div>
 
   <div class="cat-layer" id="cat-layer" aria-hidden="true">
@@ -373,6 +499,37 @@
 
   <div class="app">
     <header class="top">
+      <svg class="minimal-cat" viewBox="0 0 100 100" aria-hidden="true">
+        <g class="mc-head">
+          <g class="mc-ear mc-ear-l">
+            <path class="mc-fur" d="M18 58 C18 45 17.5 31 20.5 24 Q22.5 19.5 27.5 21 C35 23.5 43 28 49 33 L50 58 Z"/>
+            <path class="mc-inner" d="M24 44 C23 37 23 30 24.5 27 Q25.5 25 28 26 C32 27.5 36 30 39 33 Q31 36 24 44 Z"/>
+          </g>
+          <g class="mc-ear mc-ear-r">
+            <path class="mc-fur" d="M82 58 C82 45 82.5 31 79.5 24 Q77.5 19.5 72.5 21 C65 23.5 57 28 51 33 L50 58 Z"/>
+            <path class="mc-inner" d="M76 44 C77 37 77 30 75.5 27 Q74.5 25 72 26 C68 27.5 64 30 61 33 Q69 36 76 44 Z"/>
+          </g>
+          <ellipse class="mc-fur" cx="50" cy="58" rx="32" ry="28"/>
+          <g class="mc-eyes-track">
+            <g class="mc-eye-blink">
+              <ellipse class="mc-eye" cx="38" cy="56" rx="4.1" ry="5.4"/>
+              <circle cx="39.4" cy="53.9" r="1.4" fill="#ffffff"/>
+              <ellipse class="mc-eye" cx="62" cy="56" rx="4.1" ry="5.4"/>
+              <circle cx="63.4" cy="53.9" r="1.4" fill="#ffffff"/>
+            </g>
+          </g>
+          <g class="mc-muzzle">
+            <polygon class="mc-eye" points="46,64.5 54,64.5 50,69.2"/>
+            <path class="mc-mouth" d="M50 69.2 Q46 73.5 42.5 71.8 M50 69.2 Q54 73.5 57.5 71.8" fill="none" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="mc-whiskers mc-whiskers-l">
+            <path class="mc-whisker" d="M24 62 L7 58.5 M24 67 L8 70" fill="none" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="mc-whiskers mc-whiskers-r">
+            <path class="mc-whisker" d="M76 62 L93 58.5 M76 67 L92 70" fill="none" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
       <span class="logo-wrap">
         <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
         <svg class="santa-hat" viewBox="0 0 100 100" aria-hidden="true">
@@ -539,7 +696,12 @@
       <section class="screen" id="screen-more">
         <h2>Ще</h2>
         <div class="more-card">
-          <h3 class="more-title">Вигляд</h3>
+          <h3 class="more-title">Стиль</h3>
+          <div class="segmented" id="style-mode">
+            <button class="seg" data-style-mode="classic">Класичний</button>
+            <button class="seg" data-style-mode="minimal">Мінімал</button>
+          </div>
+          <h3 class="more-title spaced">Вигляд</h3>
           <div class="segmented" id="theme-mode">
             <button class="seg" data-theme-mode="auto">Авто</button>
             <button class="seg" data-theme-mode="light">Світла</button>
@@ -555,14 +717,14 @@
             <button class="seg" data-zoom-mode="on">Дозволене</button>
             <button class="seg" data-zoom-mode="off">Заборонене</button>
           </div>
-          <h3 class="more-title spaced">Котик</h3>
-          <div class="segmented" id="cat-mode">
+          <h3 class="more-title spaced classic-only-ctrl">Котик</h3>
+          <div class="segmented classic-only-ctrl" id="cat-mode">
             <button class="seg" data-cat-mode="off">Вимкнений</button>
             <button class="seg" data-cat-mode="back">На фоні</button>
             <button class="seg" data-cat-mode="front">Поверх</button>
           </div>
-          <h3 class="more-title spaced">Святковий декор</h3>
-          <div class="segmented" id="garland-mode">
+          <h3 class="more-title spaced classic-only-ctrl">Святковий декор</h3>
+          <div class="segmented classic-only-ctrl" id="garland-mode">
             <button class="seg" data-garland-mode="on">Увімкнено</button>
             <button class="seg" data-garland-mode="off">Вимкнено</button>
           </div>
@@ -618,6 +780,37 @@
         </svg>
       </span>
       <div class="side-brand">
+        <svg class="minimal-cat" viewBox="0 0 100 100" aria-hidden="true">
+          <g class="mc-head">
+            <g class="mc-ear mc-ear-l">
+              <path class="mc-fur" d="M18 58 C18 45 17.5 31 20.5 24 Q22.5 19.5 27.5 21 C35 23.5 43 28 49 33 L50 58 Z"/>
+              <path class="mc-inner" d="M24 44 C23 37 23 30 24.5 27 Q25.5 25 28 26 C32 27.5 36 30 39 33 Q31 36 24 44 Z"/>
+            </g>
+            <g class="mc-ear mc-ear-r">
+              <path class="mc-fur" d="M82 58 C82 45 82.5 31 79.5 24 Q77.5 19.5 72.5 21 C65 23.5 57 28 51 33 L50 58 Z"/>
+              <path class="mc-inner" d="M76 44 C77 37 77 30 75.5 27 Q74.5 25 72 26 C68 27.5 64 30 61 33 Q69 36 76 44 Z"/>
+            </g>
+            <ellipse class="mc-fur" cx="50" cy="58" rx="32" ry="28"/>
+            <g class="mc-eyes-track">
+              <g class="mc-eye-blink">
+                <ellipse class="mc-eye" cx="38" cy="56" rx="4.1" ry="5.4"/>
+                <circle cx="39.4" cy="53.9" r="1.4" fill="#ffffff"/>
+                <ellipse class="mc-eye" cx="62" cy="56" rx="4.1" ry="5.4"/>
+                <circle cx="63.4" cy="53.9" r="1.4" fill="#ffffff"/>
+              </g>
+            </g>
+            <g class="mc-muzzle">
+              <polygon class="mc-eye" points="46,64.5 54,64.5 50,69.2"/>
+              <path class="mc-mouth" d="M50 69.2 Q46 73.5 42.5 71.8 M50 69.2 Q54 73.5 57.5 71.8" fill="none" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g class="mc-whiskers mc-whiskers-l">
+              <path class="mc-whisker" d="M24 62 L7 58.5 M24 67 L8 70" fill="none" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g class="mc-whiskers mc-whiskers-r">
+              <path class="mc-whisker" d="M76 62 L93 58.5 M76 67 L92 70" fill="none" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
         <span class="logo-wrap">
           <svg class="logo-small" aria-hidden="true"><use href="#cat"/></svg>
           <svg class="santa-hat" viewBox="0 0 100 100" aria-hidden="true">
@@ -709,6 +902,9 @@
           <polygon points="46,64 54,64 50,69" style="fill:var(--eye,#2b1622)"/>
           <path d="M50 69 Q46 74 42 72 M50 69 Q54 74 58 72" fill="none" stroke-width="1.8" stroke-linecap="round" style="stroke:var(--eye,#2b1622)"/>
           <path d="M24 62 L6 58 M24 67 L7 70 M76 62 L94 58 M76 67 L93 70" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--w2,#ffd1e3)"/>
+        </svg>
+        <svg class="fab-plus" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
         </svg>
         <span class="fab-label">Швидкі дії</span>
       </button>

@@ -118,6 +118,9 @@ function updateTabIndicator() {
     tabIndicator.style.opacity = "0";
     lastIndicatorX = null;
     lastIndicatorY = null;
+    if (!isDesktop() && moreButton && moreButton.classList.contains("active")) {
+      updateMinimalCatGaze(moreButton);
+    }
     return;
   }
   const nextX = active.offsetLeft;
@@ -140,9 +143,98 @@ function updateTabIndicator() {
     }
   }
   updateFabLook(active.dataset.screen);
+  updateMinimalCatGaze(active);
   lastIndicatorX = nextX;
   lastIndicatorY = nextY;
 }
+
+const minimalCats = document.querySelectorAll(".minimal-cat");
+
+function updateMinimalCatGaze(targetEl) {
+  if (!minimalCats.length || document.documentElement.dataset.style !== "minimal") return;
+  const tab = targetEl || document.querySelector(isDesktop() ? ".tab.active" : ".tab.active:not(.desktop-only)");
+  if (!tab) return;
+  const targetRect = tab.getBoundingClientRect();
+  if (!targetRect.width && !targetRect.height) return;
+  const tx = targetRect.left + targetRect.width / 2;
+  const ty = targetRect.top + targetRect.height / 2;
+
+  minimalCats.forEach((catEl) => {
+    const rect = catEl.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = tx - cx;
+    const dy = ty - cy;
+    const dist = Math.hypot(dx, dy) || 1;
+    const normX = dx / dist;
+    const normY = dy / dist;
+    // Scale slightly by distance so adjacent tabs on the bar create clear eye sweep
+    const strength = Math.min(1, dist / 260);
+    const gx = (normX * 4.4 * strength).toFixed(2);
+    const gy = (normY * 3.4 * strength).toFixed(2);
+    const mx = (normX * 1.8 * strength).toFixed(2);
+    const my = (normY * 1.3 * strength).toFixed(2);
+    const tilt = (normX * 5.2 * strength).toFixed(2);
+    catEl.style.setProperty("--mc-gx", `${gx}px`);
+    catEl.style.setProperty("--mc-gy", `${gy}px`);
+    catEl.style.setProperty("--mc-mx", `${mx}px`);
+    catEl.style.setProperty("--mc-my", `${my}px`);
+    catEl.style.setProperty("--mc-tilt", `${tilt}deg`);
+  });
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") updateMinimalCatGaze(tab);
+  });
+  tab.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") updateMinimalCatGaze();
+  });
+});
+
+// Touch support: briefly glance toward a finger sliding across the tabbar,
+// then return gaze smoothly back to the active tab button.
+const navTabbar = document.querySelector(".tabbar");
+if (navTabbar) {
+  let touchPeeking = false;
+  function peekTabAtPoint(clientX, clientY) {
+    if (document.documentElement.dataset.style !== "minimal") return;
+    const hit = document.elementFromPoint(clientX, clientY);
+    const tab = hit && hit.closest ? hit.closest(".tab") : null;
+    if (tab) {
+      touchPeeking = true;
+      updateMinimalCatGaze(tab);
+    }
+  }
+  navTabbar.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch") peekTabAtPoint(event.clientX, event.clientY);
+  }, { passive: true });
+  navTabbar.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" && touchPeeking) peekTabAtPoint(event.clientX, event.clientY);
+  }, { passive: true });
+  const endPeek = (event) => {
+    if (event.pointerType === "touch" && touchPeeking) {
+      touchPeeking = false;
+      requestAnimationFrame(() => updateMinimalCatGaze());
+    }
+  };
+  window.addEventListener("pointerup", endPeek, { passive: true });
+  window.addEventListener("pointercancel", endPeek, { passive: true });
+}
+
+// Playful ear perk + blink + whisker twitch when tapping the cat mascot itself
+minimalCats.forEach((catEl) => {
+  let reactTimer = null;
+  catEl.addEventListener("pointerdown", () => {
+    if (document.documentElement.dataset.style !== "minimal" || !motionOn()) return;
+    clearTimeout(reactTimer);
+    catEl.classList.remove("is-reacting");
+    void catEl.offsetWidth;
+    catEl.classList.add("is-reacting");
+    reactTimer = setTimeout(() => catEl.classList.remove("is-reacting"), 650);
+  });
+});
 
 let fabEyeTimer = null;
 let fabEyeIdleTimer = null;

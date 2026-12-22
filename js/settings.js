@@ -13,11 +13,26 @@ function getThemeMode() {
   }
 }
 
+function getStyleMode() {
+  try {
+    return localStorage.getItem("kotyk-style") === "minimal" ? "minimal" : "classic";
+  } catch {
+    return "classic";
+  }
+}
+
+function updateThemeColorMeta(light, styleMode) {
+  if (!themeColorMeta) return;
+  themeColorMeta.content = styleMode === "minimal"
+    ? (light ? "#fdf5f8" : "#1e161d")
+    : (light ? "#c93573" : "#0f0f11");
+}
+
 function applyTheme() {
   const mode = getThemeMode();
   const light = mode === "light" || (mode === "auto" && lightQuery.matches);
   document.documentElement.dataset.theme = light ? "light" : "dark";
-  if (themeColorMeta) themeColorMeta.content = light ? "#c93573" : "#0f0f11";
+  updateThemeColorMeta(light, getStyleMode());
   themeButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.themeMode === mode);
   });
@@ -35,6 +50,35 @@ themeButtons.forEach((button) => {
 });
 lightQuery.addEventListener("change", applyTheme);
 applyTheme();
+
+// ---------- Visual style (classic / minimal) ----------
+
+const STYLE_KEY = "kotyk-style";
+const styleButtons = document.querySelectorAll("#style-mode .seg");
+
+function applyStyle(syncCat = true) {
+  const styleMode = getStyleMode();
+  document.documentElement.dataset.style = styleMode;
+  const light = document.documentElement.dataset.theme === "light";
+  updateThemeColorMeta(light, styleMode);
+  styleButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.styleMode === styleMode);
+  });
+  if (syncCat) updateCat();
+  if (typeof updateTabIndicator === "function") updateTabIndicator();
+}
+
+styleButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem(STYLE_KEY, button.dataset.styleMode);
+    } catch {
+      // storage unavailable: the choice just won't be remembered
+    }
+    applyStyle();
+  });
+});
+applyStyle(false);
 
 // ---------- Calendar working hours ----------
 
@@ -384,7 +428,8 @@ function startCatState(name) {
 }
 
 function updateCat() {
-  const active = catMode !== "off" && motionOn() && !document.hidden && !shotMode;
+  const minimal = document.documentElement.dataset.style === "minimal";
+  const active = !minimal && catMode !== "off" && motionOn() && !document.hidden && !shotMode;
   if (active && !cat.running) {
     cat.running = true;
     const { min, max } = catBounds();
