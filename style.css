@@ -3682,11 +3682,11 @@ html[data-style="minimal"] .cal {
   background: transparent;
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 8px 6px 10px;
+  padding: 8px 6px 14px;
 }
 html[data-style="minimal"] .mgrid {
-  gap: 5px;
-  padding: 0 2px;
+  gap: 2px;
+  padding: 0 1px;
 }
 html[data-style="minimal"] .mhead {
   padding: 6px 0 8px;
@@ -3700,7 +3700,7 @@ html[data-style="minimal"] .mhead {
 html[data-style="minimal"] .mcell {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 10px;
   height: 58px;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
@@ -3733,8 +3733,9 @@ html[data-style="minimal"] .dot.group {
   background: var(--group);
 }
 html[data-style="minimal"] .cal-days {
-  gap: 3px;
-  padding-right: 2px;
+  gap: 2px;
+  padding-right: 1px;
+  margin-bottom: 10px;
 }
 html[data-style="minimal"] .cal-day-head {
   border-radius: 10px;
@@ -3745,20 +3746,20 @@ html[data-style="minimal"] .cal-day-head:hover {
   background: var(--card);
 }
 html[data-style="minimal"] .cal-body {
-  gap: 3px;
-  padding-right: 2px;
+  gap: 2px;
+  padding-right: 1px;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
 }
 html[data-style="minimal"] .cal-line {
-  left: 33px;
-  right: 2px;
+  left: 32px;
+  right: 1px;
   background: var(--line);
 }
 html[data-style="minimal"] .cal-col {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 9px;
 }
 html[data-style="minimal"] .cal-col.today {
   background: var(--pink-tint);
@@ -3770,17 +3771,17 @@ html[data-style="minimal"] .cal-col.drop {
 }
 @media (min-width: 900px) {
   html[data-style="minimal"] .mgrid {
-    gap: 6px;
+    gap: 3px;
   }
   html[data-style="minimal"] .cal-days,
   html[data-style="minimal"] .cal-body {
-    gap: 5px;
+    gap: 3px;
   }
   html[data-style="minimal"] .cal-line {
-    left: 35px;
+    left: 33px;
   }
   html[data-style="minimal"] .cal-col {
-    border-radius: 12px;
+    border-radius: 11px;
   }
 }
 html[data-style="minimal"] .lesson {
@@ -3967,4 +3968,547 @@ html[data-style="minimal"] .vac-preview {
   border-radius: 12px;
 }
 
+/* ================= Minimal Header Live Weather (Open-Meteo) ================= */
+
+/* Hide Minimal-only weather controls in Classic mode */
+html:not([data-style="minimal"]) .minimal-only-ctrl,
+.weather-bg,
+.mc-acc {
+  display: none;
+}
+
+/* Settings row for preview selector + refresh button */
+html[data-style="minimal"] .weather-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+html[data-style="minimal"] .weather-ctrl-row.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+html[data-style="minimal"] .weather-select-field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+html[data-style="minimal"] .weather-select-field select {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+html[data-style="minimal"] #weather-status {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Header & sidebar foreground layering above .weather-bg */
+html[data-style="minimal"] header.top {
+  position: relative;
+}
+html[data-style="minimal"] header.top > :not(.weather-bg),
+html[data-style="minimal"] .side-brand > :not(.weather-bg) {
+  position: relative;
+  z-index: 2;
+}
+html[data-style="minimal"] .side-brand {
+  position: relative;
+  border-radius: 14px;
+  overflow: visible;
+}
+
+/* Weather background container */
+html[data-style="minimal"][data-weather="on"] .weather-bg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+html[data-style="minimal"][data-weather="on"] .weather-bg-side {
+  border-radius: 14px;
+}
+
+/* Palette tokens for weather particles (Light theme default in Minimal) */
+html[data-style="minimal"] .weather-bg {
+  --wb-sun: #f3c48d;
+  --wb-sun-ray: rgba(235, 169, 108, 0.72);
+  --wb-sun-glow: rgba(255, 206, 152, 0.32);
+  --wb-moon: #f5dce8;
+  --wb-star: #fff3f8;
+  --wb-cloud: rgba(255, 244, 249, 0.22);
+  --wb-cloud-storm: rgba(196, 148, 174, 0.24);
+  --wb-mist: rgba(255, 232, 242, 0.22);
+  --wb-drop: rgba(246, 189, 213, 0.7);
+  --wb-drop-ice: rgba(214, 238, 255, 0.88);
+  --wb-flake: rgba(255, 244, 250, 0.86);
+  --wb-bolt: rgba(255, 235, 186, 0.85);
+  --wb-flash: rgba(255, 240, 250, 0.16);
+}
+html[data-style="minimal"][data-theme="light"] .weather-bg {
+  --wb-sun: #f5c38a;
+  --wb-sun-ray: rgba(226, 154, 92, 0.65);
+  --wb-sun-glow: rgba(255, 210, 156, 0.4);
+  --wb-moon: #8a5672;
+  --wb-star: #b96d93;
+  --wb-cloud: rgba(255, 255, 255, 0.72);
+  --wb-cloud-storm: rgba(152, 106, 130, 0.32);
+  --wb-mist: rgba(255, 255, 255, 0.68);
+  --wb-drop: rgba(215, 111, 155, 0.56);
+  --wb-drop-ice: rgba(132, 178, 224, 0.78);
+  --wb-flake: rgba(255, 255, 255, 0.94);
+  --wb-bolt: rgba(206, 136, 168, 0.82);
+  --wb-flash: rgba(255, 255, 255, 0.34);
+}
+
+/* Subtle atmospheric tint on header for night / thunderstorm */
+html[data-style="minimal"][data-weather="on"][data-weather-kind="clear-night"] header.top,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="partly-night"] header.top {
+  background: linear-gradient(135deg, rgba(64, 42, 62, 0.14), rgba(142, 92, 126, 0.16));
+}
+html[data-style="minimal"][data-weather="on"][data-weather-kind="thunder"] header.top {
+  background: linear-gradient(135deg, rgba(84, 54, 78, 0.16), rgba(142, 92, 126, 0.2));
+}
+html[data-style="minimal"][data-weather="on"][data-weather-kind="clear-night"] .side-brand,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="partly-night"] .side-brand,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="thunder"] .side-brand {
+  background: linear-gradient(135deg, rgba(84, 54, 78, 0.12), rgba(142, 92, 126, 0.18));
+}
+
+/* Cat mascot weather accessories */
+html[data-style="minimal"][data-weather="on"][data-weather-kind="clear-day"] .minimal-cat .mc-acc-sunglasses,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="snow"] .minimal-cat .mc-acc-scarf,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="drizzle"] .minimal-cat .mc-acc-umbrella,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="rain"] .minimal-cat .mc-acc-umbrella,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="thunder"] .minimal-cat .mc-acc-umbrella {
+  display: block;
+}
+html[data-style="minimal"] .mc-sun-lens {
+  fill: color-mix(in srgb, var(--mc-stroke) 62%, transparent);
+  stroke: var(--mc-eye);
+}
+html[data-style="minimal"] .mc-sun-frame {
+  stroke: var(--mc-eye);
+}
+html[data-style="minimal"] .mc-scarf-band,
+html[data-style="minimal"] .mc-scarf-tail {
+  fill: #f8cfe1;
+  stroke: var(--mc-stroke);
+}
+html[data-style="minimal"]:not([data-theme="light"]) .mc-scarf-band,
+html[data-style="minimal"]:not([data-theme="light"]) .mc-scarf-tail {
+  fill: rgba(244, 167, 200, 0.56);
+}
+html[data-style="minimal"] .mc-scarf-fringe {
+  stroke: var(--mc-stroke);
+}
+html[data-style="minimal"] .mc-umb-top {
+  fill: rgba(248, 198, 220, 0.85);
+  stroke: var(--mc-stroke);
+}
+html[data-style="minimal"]:not([data-theme="light"]) .mc-umb-top {
+  fill: rgba(244, 167, 200, 0.42);
+}
+html[data-style="minimal"] .mc-umb-pole,
+html[data-style="minimal"] .mc-umb-tip {
+  stroke: var(--mc-eye);
+}
+html[data-style="minimal"][data-weather="on"][data-weather-kind="drizzle"] .mc-acc-umbrella,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="rain"] .mc-acc-umbrella,
+html[data-style="minimal"][data-weather="on"][data-weather-kind="thunder"] .mc-acc-umbrella {
+  transform-box: view-box;
+  transform-origin: 50px 24px;
+  animation: wb-umb-sway 4.2s ease-in-out infinite;
+}
+
+/* Sun */
+html[data-style="minimal"] .wb-sun {
+  position: absolute;
+  right: 52px;
+  top: calc(50% - 20px);
+  width: 44px;
+  height: 44px;
+  opacity: 0.92;
+}
+html[data-style="minimal"] .weather-bg-side .wb-sun {
+  right: 8px;
+  top: 2px;
+  width: 34px;
+  height: 34px;
+}
+html[data-style="minimal"] .wb-sun-peek {
+  right: 68px;
+  top: calc(50% - 24px);
+}
+html[data-style="minimal"] .weather-bg-side .wb-sun-peek {
+  right: 16px;
+  top: 0;
+}
+html[data-style="minimal"] .wb-sun-core {
+  fill: var(--wb-sun);
+}
+html[data-style="minimal"] .wb-sun-rays {
+  stroke: var(--wb-sun-ray);
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: wb-spin 28s linear infinite;
+}
+html[data-style="minimal"] .wb-sun-glow {
+  position: absolute;
+  right: 26px;
+  top: -16px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wb-sun-glow), transparent 68%);
+  animation: wb-glow-pulse 5.2s ease-in-out infinite;
+}
+
+/* Moon & stars */
+html[data-style="minimal"] .wb-moon {
+  position: absolute;
+  right: 66px;
+  top: calc(50% - 17px);
+  width: 30px;
+  height: 30px;
+  opacity: 0.88;
+  animation: wb-float-y 6s ease-in-out infinite;
+}
+html[data-style="minimal"] .weather-bg-side .wb-moon {
+  right: 10px;
+  top: 6px;
+  width: 24px;
+  height: 24px;
+}
+html[data-style="minimal"] .wb-moon-peek {
+  right: 78px;
+}
+html[data-style="minimal"] .wb-moon-path {
+  fill: color-mix(in srgb, var(--wb-moon) 26%, transparent);
+  stroke: var(--wb-moon);
+}
+html[data-style="minimal"] .wb-star {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--wb-star);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: wb-twinkle 3.1s ease-in-out infinite;
+}
+html[data-style="minimal"] .wb-star-dot {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--wb-star);
+  animation: wb-twinkle 2.8s ease-in-out infinite;
+}
+
+/* Clouds */
+html[data-style="minimal"] .wb-cloud {
+  position: absolute;
+  width: 78px;
+  height: 34px;
+  opacity: 0.9;
+}
+html[data-style="minimal"] .weather-bg-side .wb-cloud {
+  width: 58px;
+  height: 25px;
+}
+html[data-style="minimal"] .wb-cloud-path {
+  fill: var(--wb-cloud);
+}
+html[data-style="minimal"] .wb-cloud-storm .wb-cloud-path {
+  fill: var(--wb-cloud-storm);
+}
+html[data-style="minimal"] .wb-cloud-soft .wb-cloud-path {
+  fill: var(--wb-cloud);
+  opacity: 0.78;
+}
+html[data-style="minimal"] .wb-cloud-night .wb-cloud-path {
+  fill: var(--wb-cloud-storm);
+}
+html[data-style="minimal"] .wb-c1 {
+  right: 48px;
+  bottom: 6px;
+  animation: wb-drift 11s ease-in-out infinite alternate;
+}
+html[data-style="minimal"] .wb-c2 {
+  left: 34%;
+  top: 4px;
+  width: 68px;
+  animation: wb-drift-r 14s ease-in-out infinite alternate;
+}
+html[data-style="minimal"] .wb-c3 {
+  right: 12px;
+  top: 2px;
+  width: 58px;
+  opacity: 0.65;
+  animation: wb-drift 16s ease-in-out infinite alternate-reverse;
+}
+
+/* Fog / mist ribbons */
+html[data-style="minimal"] .wb-mist {
+  position: absolute;
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--wb-mist) 28%, var(--wb-mist) 72%, transparent);
+}
+html[data-style="minimal"] .wb-m1 {
+  left: 10%;
+  right: 8%;
+  top: 28%;
+  animation: wb-mist-drift 8.5s ease-in-out infinite alternate;
+}
+html[data-style="minimal"] .wb-m2 {
+  left: 18%;
+  right: 2%;
+  top: 52%;
+  height: 13px;
+  opacity: 0.85;
+  animation: wb-mist-drift 11s ease-in-out infinite alternate-reverse;
+}
+html[data-style="minimal"] .wb-m3 {
+  left: 4%;
+  right: 18%;
+  bottom: 12%;
+  height: 10px;
+  opacity: 0.72;
+  animation: wb-mist-drift 9.8s ease-in-out infinite alternate;
+}
+
+/* Rain / drizzle streaks, ripples & hail */
+html[data-style="minimal"] .wb-drop {
+  position: absolute;
+  top: -16px;
+  width: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, var(--wb-drop));
+  animation: wb-rain-fall 0.9s linear infinite;
+}
+html[data-style="minimal"][data-weather-sub="ice"] .wb-drop {
+  background: linear-gradient(180deg, transparent, var(--wb-drop-ice));
+}
+html[data-style="minimal"] .wb-ripple {
+  position: absolute;
+  bottom: 2px;
+  width: 12px;
+  height: 4px;
+  border: 1px solid var(--wb-drop);
+  border-radius: 50%;
+  opacity: 0;
+  animation: wb-ripple-pop 2.1s ease-out infinite;
+}
+html[data-style="minimal"] .wb-hail {
+  position: absolute;
+  top: -10px;
+  width: 4px;
+  height: 4px;
+  background: var(--wb-drop-ice);
+  transform: rotate(45deg);
+  animation: wb-hail-fall 0.65s linear infinite;
+}
+
+/* Snowflakes & snow dots */
+html[data-style="minimal"] .wb-flake {
+  position: absolute;
+  top: -14px;
+  width: 11px;
+  height: 11px;
+  stroke: var(--wb-flake);
+  opacity: 0.9;
+  animation: wb-snow-fall 4s linear infinite;
+}
+html[data-style="minimal"] .wb-snow-dot {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background: var(--wb-flake);
+  opacity: 0.88;
+  animation: wb-snow-fall 3.6s linear infinite;
+}
+
+/* Thunderstorm bolt & soft ambient flash */
+html[data-style="minimal"] .wb-bolt {
+  position: absolute;
+  right: 76px;
+  top: calc(50% - 17px);
+  width: 22px;
+  height: 34px;
+  animation: wb-bolt-flash 6.5s ease-in-out infinite;
+}
+html[data-style="minimal"] .weather-bg-side .wb-bolt {
+  right: 12px;
+  width: 18px;
+  height: 28px;
+}
+html[data-style="minimal"] .wb-bolt-path {
+  fill: color-mix(in srgb, var(--wb-bolt) 35%, transparent);
+  stroke: var(--wb-bolt);
+}
+html[data-style="minimal"] .wb-flash {
+  position: absolute;
+  inset: 0;
+  background: var(--wb-flash);
+  opacity: 0;
+  animation: wb-sky-flash 6.5s ease-in-out infinite;
+}
+
+@keyframes wb-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes wb-glow-pulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes wb-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes wb-twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes wb-drift {
+  from { transform: translateX(-8px); }
+  to { transform: translateX(10px); }
+}
+@keyframes wb-drift-r {
+  from { transform: translateX(8px); }
+  to { transform: translateX(-10px); }
+}
+@keyframes wb-mist-drift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(14px); }
+}
+@keyframes wb-rain-fall {
+  from { transform: translate(6px, 0) rotate(16deg); opacity: 0; }
+  18% { opacity: 1; }
+  88% { opacity: 1; }
+  to { transform: translate(-12px, 84px) rotate(16deg); opacity: 0; }
+}
+@keyframes wb-hail-fall {
+  from { transform: translate(4px, 0) rotate(45deg); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translate(-10px, 82px) rotate(135deg); opacity: 0; }
+}
+@keyframes wb-ripple-pop {
+  0% { transform: scale(0.35); opacity: 0; }
+  30% { opacity: 0.75; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes wb-snow-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.92; }
+  50% { transform: translate(7px, 42px) rotate(120deg); }
+  85% { opacity: 0.9; }
+  100% { transform: translate(-5px, 84px) rotate(240deg); opacity: 0; }
+}
+@keyframes wb-bolt-flash {
+  0%, 84%, 100% { opacity: 0.25; transform: scale(0.96); }
+  86% { opacity: 1; transform: scale(1.06); }
+  88% { opacity: 0.3; }
+  90% { opacity: 0.95; transform: scale(1.02); }
+  93% { opacity: 0.25; }
+}
+@keyframes wb-sky-flash {
+  0%, 84%, 100% { opacity: 0; }
+  86% { opacity: 0.9; }
+  88% { opacity: 0; }
+  90% { opacity: 0.6; }
+  93% { opacity: 0; }
+}
+@keyframes wb-umb-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(4deg); }
+}
+
+html[data-style="minimal"][data-motion="off"] .weather-bg *,
+html[data-style="minimal"][data-motion="off"] .mc-acc {
+  animation: none !important;
+}
+
+/* ================= Collapsible Visual Settings Folder ================= */
+
+.more-folder {
+  padding: 0;
+  overflow: hidden;
+}
+.more-folder-head {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.16s ease;
+}
+.more-folder-head::-webkit-details-marker {
+  display: none;
+}
+.more-folder-head:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+html[data-theme="light"] .more-folder-head:hover {
+  background: rgba(229, 97, 155, 0.06);
+}
+.more-folder-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--pink-tint, rgba(229, 97, 155, 0.16));
+  color: var(--pink-text);
+  flex-shrink: 0;
+}
+.more-folder-icon .ico {
+  width: 19px;
+  height: 19px;
+}
+.more-folder-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.more-folder-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+.more-folder-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.more-folder-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+.more-folder[open] .more-folder-chevron {
+  transform: rotate(180deg);
+}
+.more-folder-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+html[data-style="minimal"] .more-folder-title {
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+html[data-style="minimal"] .more-folder-icon {
+  border: 1px solid color-mix(in srgb, var(--pink) 30%, transparent);
+}
+html[data-motion="off"] .more-folder-chevron {
+  transition: none !important;
+}
 

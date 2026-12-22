@@ -2,7 +2,7 @@
 // Same-origin files: network first (so updates arrive), cache as a fallback.
 // Bump the version by hand when old cached files have to be dropped.
 
-const CACHE = "kotyk-lessons-v6";
+const CACHE = "kotyk-lessons-v7";
 const ASSETS = [
   "./",
   "index.html",
@@ -16,6 +16,7 @@ const ASSETS = [
   "js/backup.js",
   "js/vacation.js",
   "js/settings.js",
+  "js/weather.js",
   "manifest.webmanifest",
   "icon.svg",
   "icon-192.png",
