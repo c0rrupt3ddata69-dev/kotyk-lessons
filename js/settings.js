@@ -80,6 +80,149 @@ styleButtons.forEach((button) => {
 });
 applyStyle(false);
 
+// ---------- Minimal fine-tuning: corner shape & glass effect ----------
+
+const SHAPE_SCALE_KEY = "kotyk-shape-scale";
+const SHAPE_PRESETS = { sharp: 30, soft: 100, round: 145 };
+const shapeButtons = document.querySelectorAll("#shape-mode .seg");
+const shapeRange = document.getElementById("shape-range");
+const shapeValueEl = document.getElementById("shape-value");
+
+const GLASS_MODE_KEY = "kotyk-glass-mode";
+const GLASS_AMT_KEY = "kotyk-glass-amt";
+const GLASS_PRESETS = { off: 0, soft: 55, strong: 90 };
+const glassButtons = document.querySelectorAll("#glass-mode .seg");
+const glassRange = document.getElementById("glass-range");
+const glassValueEl = document.getElementById("glass-value");
+const glassTuneRow = document.getElementById("glass-tune-row");
+
+function clampNum(value, min, max, fallback) {
+  const n = value === null || value === "" ? NaN : Number(value);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;
+}
+
+function getShapeScale() {
+  try {
+    return clampNum(localStorage.getItem(SHAPE_SCALE_KEY), 0, 160, SHAPE_PRESETS.soft);
+  } catch {
+    return SHAPE_PRESETS.soft;
+  }
+}
+
+function shapePresetFor(scale) {
+  if (scale <= 55) return "sharp";
+  if (scale >= 125) return "round";
+  return "soft";
+}
+
+function applyShape(scaleValue) {
+  const scale = clampNum(scaleValue, 0, 160, SHAPE_PRESETS.soft);
+  const preset = shapePresetFor(scale);
+  const root = document.documentElement;
+  root.dataset.shape = preset;
+  root.style.setProperty("--min-r-scale", (scale / 100).toFixed(2));
+  shapeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.shapeMode === preset);
+  });
+  if (shapeRange) shapeRange.value = String(scale);
+  if (shapeValueEl) shapeValueEl.textContent = `${scale}%`;
+}
+
+shapeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const scale = SHAPE_PRESETS[button.dataset.shapeMode] ?? SHAPE_PRESETS.soft;
+    try {
+      localStorage.setItem(SHAPE_SCALE_KEY, String(scale));
+    } catch {
+      // storage unavailable: applies for this session only
+    }
+    applyShape(scale);
+  });
+});
+if (shapeRange) {
+  shapeRange.addEventListener("input", () => {
+    const scale = clampNum(shapeRange.value, 0, 160, SHAPE_PRESETS.soft);
+    try {
+      localStorage.setItem(SHAPE_SCALE_KEY, String(scale));
+    } catch {
+      // storage unavailable
+    }
+    applyShape(scale);
+  });
+}
+applyShape(getShapeScale());
+
+function getGlassMode() {
+  try {
+    const mode = localStorage.getItem(GLASS_MODE_KEY);
+    return mode === "soft" || mode === "strong" ? mode : "off";
+  } catch {
+    return "off";
+  }
+}
+
+function getGlassAmt(mode) {
+  try {
+    const stored = clampNum(localStorage.getItem(GLASS_AMT_KEY), 10, 100, NaN);
+    if (Number.isFinite(stored)) return stored;
+  } catch {
+    // ignore storage read errors
+  }
+  return mode === "strong" ? GLASS_PRESETS.strong : GLASS_PRESETS.soft;
+}
+
+function glassModeForAmt(amt) {
+  return amt >= 75 ? "strong" : "soft";
+}
+
+function applyGlass(mode, amt) {
+  const safeMode = mode === "soft" || mode === "strong" ? mode : "off";
+  const safeAmt = safeMode === "off" ? 0 : clampNum(amt, 10, 100, GLASS_PRESETS[safeMode]);
+  const root = document.documentElement;
+  root.dataset.glass = safeMode;
+  root.style.setProperty("--min-glass-amt", String(safeAmt));
+  glassButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.glassMode === safeMode);
+  });
+  if (glassRange) {
+    glassRange.disabled = safeMode === "off";
+    glassRange.value = String(safeMode === "off" ? getGlassAmt("soft") : safeAmt);
+  }
+  if (glassValueEl) glassValueEl.textContent = `${safeAmt}%`;
+  if (glassTuneRow) glassTuneRow.classList.toggle("is-disabled", safeMode === "off");
+}
+
+glassButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.glassMode;
+    const amt = mode === "off" ? 0 : GLASS_PRESETS[mode];
+    try {
+      localStorage.setItem(GLASS_MODE_KEY, mode);
+      if (mode !== "off") localStorage.setItem(GLASS_AMT_KEY, String(amt));
+    } catch {
+      // storage unavailable
+    }
+    applyGlass(mode, amt);
+  });
+});
+if (glassRange) {
+  glassRange.addEventListener("input", () => {
+    const amt = clampNum(glassRange.value, 10, 100, GLASS_PRESETS.soft);
+    const mode = glassModeForAmt(amt);
+    try {
+      localStorage.setItem(GLASS_MODE_KEY, mode);
+      localStorage.setItem(GLASS_AMT_KEY, String(amt));
+    } catch {
+      // storage unavailable
+    }
+    applyGlass(mode, amt);
+  });
+}
+{
+  const initialGlass = getGlassMode();
+  applyGlass(initialGlass, initialGlass === "off" ? 0 : getGlassAmt(initialGlass));
+}
+
 // ---------- Calendar working hours ----------
 
 const calStartSelect = document.getElementById("cal-start-select");

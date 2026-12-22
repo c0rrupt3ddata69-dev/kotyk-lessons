@@ -38,11 +38,28 @@
         document.documentElement.dataset.garland = garland === "off" ? "off" : "on";
         var weather = localStorage.getItem("kotyk-weather");
         document.documentElement.dataset.weather = weather === "off" ? "off" : "on";
+        var rawScaleStr = localStorage.getItem("kotyk-shape-scale");
+        var rawScale = rawScaleStr === null || rawScaleStr === "" ? NaN : Number(rawScaleStr);
+        var shapeScale = Number.isFinite(rawScale) ? Math.max(0, Math.min(160, rawScale)) : 100;
+        var shapePreset = shapeScale <= 55 ? "sharp" : (shapeScale >= 125 ? "round" : "soft");
+        document.documentElement.dataset.shape = shapePreset;
+        document.documentElement.style.setProperty("--min-r-scale", (shapeScale / 100).toFixed(2));
+        var storedGlass = localStorage.getItem("kotyk-glass-mode");
+        var glassMode = (storedGlass === "soft" || storedGlass === "strong") ? storedGlass : "off";
+        var rawGlassStr = localStorage.getItem("kotyk-glass-amt");
+        var rawGlassAmt = rawGlassStr === null || rawGlassStr === "" ? NaN : Number(rawGlassStr);
+        var glassAmt = Number.isFinite(rawGlassAmt) && rawGlassAmt > 0
+          ? Math.max(10, Math.min(100, rawGlassAmt))
+          : (glassMode === "strong" ? 90 : (glassMode === "soft" ? 55 : 0));
+        document.documentElement.dataset.glass = glassMode;
+        document.documentElement.style.setProperty("--min-glass-amt", String(glassMode === "off" ? 0 : glassAmt));
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
         document.documentElement.dataset.style = "classic";
         document.documentElement.dataset.garland = "on";
         document.documentElement.dataset.weather = "on";
+        document.documentElement.dataset.shape = "soft";
+        document.documentElement.dataset.glass = "off";
       }
     })();
   </script>
@@ -721,7 +738,7 @@
             </span>
             <span class="more-folder-meta">
               <span class="more-folder-title">Оформлення</span>
-              <span class="more-folder-sub">Стиль, тема, анімації, погода</span>
+              <span class="more-folder-sub">Стиль, тема, форма, скло, погода</span>
             </span>
             <svg class="more-folder-chevron ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
@@ -752,6 +769,32 @@
             <div class="segmented classic-only-ctrl" id="garland-mode">
               <button class="seg" data-garland-mode="on">Увімкнено</button>
               <button class="seg" data-garland-mode="off">Вимкнено</button>
+            </div>
+            <h3 class="more-title spaced minimal-only-ctrl">Форма елементів</h3>
+            <div class="segmented minimal-only-ctrl" id="shape-mode">
+              <button class="seg" data-shape-mode="sharp">Квадратна</button>
+              <button class="seg" data-shape-mode="soft">Звичайна</button>
+              <button class="seg" data-shape-mode="round">Округла</button>
+            </div>
+            <div class="tune-row minimal-only-ctrl" id="shape-tune-row">
+              <div class="tune-head">
+                <label class="tune-label" for="shape-range">Закруглення</label>
+                <span class="tune-val" id="shape-value">100%</span>
+              </div>
+              <input class="tune-range" type="range" id="shape-range" min="0" max="160" step="5" value="100" aria-label="Закруглення елементів">
+            </div>
+            <h3 class="more-title spaced minimal-only-ctrl">Ефект скла</h3>
+            <div class="segmented minimal-only-ctrl" id="glass-mode">
+              <button class="seg" data-glass-mode="off">Вимкнено</button>
+              <button class="seg" data-glass-mode="soft">Легке</button>
+              <button class="seg" data-glass-mode="strong">Виразне</button>
+            </div>
+            <div class="tune-row minimal-only-ctrl" id="glass-tune-row">
+              <div class="tune-head">
+                <label class="tune-label" for="glass-range">Інтенсивність скла</label>
+                <span class="tune-val" id="glass-value">0%</span>
+              </div>
+              <input class="tune-range" type="range" id="glass-range" min="10" max="100" step="5" value="55" aria-label="Інтенсивність ефекту скла">
             </div>
             <h3 class="more-title spaced minimal-only-ctrl">Погода в шапці</h3>
             <div class="segmented minimal-only-ctrl" id="weather-mode">

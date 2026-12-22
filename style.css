@@ -3223,6 +3223,19 @@ html[data-style="minimal"] {
   --shadow: none;
   --glass-blur: none;
   --glass-blur-soft: none;
+  --min-r-scale: 1;
+  --min-glass-amt: 0;
+  --min-r-card: min(28px, calc(16px * var(--min-r-scale)));
+  --min-r-dialog: min(30px, calc(16px * var(--min-r-scale)));
+  --min-r-cal: min(28px, calc(18px * var(--min-r-scale)));
+  --min-r-btn: min(999px, calc(12px * var(--min-r-scale)));
+  --min-r-input: min(24px, calc(12px * var(--min-r-scale)));
+  --min-r-seg: min(999px, calc(9px * var(--min-r-scale)));
+  --min-r-cell: min(20px, calc(10px * var(--min-r-scale)));
+  --min-r-col-lg: min(20px, calc(11px * var(--min-r-scale)));
+  --min-r-chip: min(999px, calc(7px * var(--min-r-scale)));
+  --min-r-round-btn: min(50%, calc(22px * var(--min-r-scale)));
+  --min-r-badge: min(999px, calc(12px * var(--min-r-scale)));
 }
 
 /* Tokens: Light Atmospheric White & Light-Pink (primary requested palette) */
@@ -3514,7 +3527,7 @@ html[data-style="minimal"][data-theme="light"] header.top .icon-btn {
   background: transparent;
   border: 1px solid var(--line-strong);
   color: var(--text);
-  border-radius: 50%;
+  border-radius: var(--min-r-round-btn);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -3536,7 +3549,7 @@ html[data-style="minimal"] :is(.fin-card, .st-card, .more-card, .cal, .place-bar
 html[data-style="minimal"][data-theme="light"] :is(.fin-card, .st-card, .more-card, .cal, .place-bar) {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--min-r-card);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -3578,7 +3591,7 @@ html[data-style="minimal"][data-theme="light"] :is(.student-card, .lesson-row, .
 html[data-style="minimal"] :is(.student-card, .lesson-row, .pay-row):hover,
 html[data-style="minimal"] :is(.student-card, .lesson-row, .pay-row):active {
   background: var(--min-band);
-  border-radius: 10px;
+  border-radius: var(--min-r-cell);
 }
 html[data-style="minimal"] .stat-row {
   border-bottom-color: var(--line);
@@ -3594,7 +3607,7 @@ html[data-style="minimal"][data-theme="light"] :is(.small-btn:not(.pink), .chip:
   background: var(--card);
   border: 1px solid var(--line-strong);
   color: var(--text);
-  border-radius: 12px;
+  border-radius: var(--min-r-btn);
   box-shadow: none;
   font-weight: 400;
   -webkit-backdrop-filter: none;
@@ -3610,14 +3623,14 @@ html[data-style="minimal"] .segmented,
 html[data-style="minimal"][data-theme="light"] .segmented {
   background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--min-r-btn);
   padding: 3px;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 html[data-style="minimal"] .seg {
-  border-radius: 9px;
+  border-radius: var(--min-r-seg);
   font-weight: 400;
   font-size: 13px;
   color: var(--muted);
@@ -3637,7 +3650,7 @@ html[data-style="minimal"] :is(.small-btn.pink, .chip.active, .btn:not(.ghost)) 
   background: var(--pink-solid);
   border: 1px solid var(--pink-solid);
   color: #ffffff;
-  border-radius: 12px;
+  border-radius: var(--min-r-btn);
   box-shadow: none;
   font-weight: 500;
 }
@@ -3650,7 +3663,7 @@ html[data-style="minimal"] .btn.ghost {
   background: transparent;
   border: 1px solid var(--line-strong);
   color: var(--text);
-  border-radius: 12px;
+  border-radius: var(--min-r-btn);
   box-shadow: none;
 }
 html[data-style="minimal"] .btn.danger {
@@ -3665,7 +3678,7 @@ html[data-style="minimal"] .field textarea,
 html[data-style="minimal"] .search-box input {
   background: var(--card);
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: var(--min-r-input);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -3684,7 +3697,7 @@ html[data-style="minimal"] .search-box input:focus {
 html[data-style="minimal"] .cal {
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--min-r-cal);
   padding: 8px 6px 14px;
 }
 html[data-style="minimal"] .mgrid {
@@ -3703,7 +3716,7 @@ html[data-style="minimal"] .mhead {
 html[data-style="minimal"] .mcell {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--min-r-cell);
   height: 58px;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
@@ -3724,8 +3737,12 @@ html[data-style="minimal"] .mcell.today .mnum,
 html[data-style="minimal"] .cal-day-num.today {
   background: var(--pink-solid);
   color: #ffffff;
+  border-radius: var(--min-r-badge);
   font-weight: 500;
   box-shadow: none;
+}
+html[data-style="minimal"] .mchip {
+  border-radius: var(--min-r-chip);
 }
 html[data-style="minimal"] .dot {
   width: 6px;
@@ -3741,7 +3758,7 @@ html[data-style="minimal"] .cal-days {
   margin-bottom: 10px;
 }
 html[data-style="minimal"] .cal-day-head {
-  border-radius: 10px;
+  border-radius: var(--min-r-cell);
   padding: 4px 0;
   transition: background 0.16s ease;
 }
@@ -3751,7 +3768,7 @@ html[data-style="minimal"] .cal-day-head:hover {
 html[data-style="minimal"] .cal-body {
   gap: 2px;
   padding-right: 1px;
-  border-radius: 12px;
+  border-radius: var(--min-r-btn);
   overflow: visible;
 }
 html[data-style="minimal"] .cal-line {
@@ -3762,7 +3779,7 @@ html[data-style="minimal"] .cal-line {
 html[data-style="minimal"] .cal-col {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--min-r-seg);
 }
 html[data-style="minimal"] .cal-col.today {
   background: var(--pink-tint);
@@ -3790,11 +3807,11 @@ html[data-style="minimal"] .cal-col.drop {
     left: 33px;
   }
   html[data-style="minimal"] .cal-col {
-    border-radius: 11px;
+    border-radius: var(--min-r-col-lg);
   }
 }
 html[data-style="minimal"] .lesson {
-  border-radius: 10px;
+  border-radius: var(--min-r-cell);
   box-shadow: none;
   animation: none !important;
   -webkit-backdrop-filter: none;
@@ -3850,7 +3867,7 @@ html[data-style="minimal"][data-theme="light"] .tabbar {
   }
   html[data-style="minimal"] .tab {
     position: relative;
-    border-radius: 10px;
+    border-radius: var(--min-r-cell);
     height: 100%;
     justify-content: center;
     padding: 5px 6px;
@@ -3877,7 +3894,7 @@ html[data-style="minimal"][data-theme="light"] .tabbar {
     bottom: auto;
     width: 44px;
     height: 44px;
-    border-radius: 50%;
+    border-radius: var(--min-r-round-btn);
     background: var(--pink-tint);
     border: 1px solid var(--pink-solid);
     box-shadow: none;
@@ -3897,7 +3914,7 @@ html[data-style="minimal"][data-theme="light"] .tabbar {
     letter-spacing: 0.01em;
   }
   html[data-style="minimal"] .tab {
-    border-radius: 12px;
+    border-radius: var(--min-r-btn);
     font-weight: 400;
   }
   html[data-style="minimal"] .tab.active {
@@ -3909,12 +3926,12 @@ html[data-style="minimal"][data-theme="light"] .tabbar {
     background: var(--pink-tint);
     border: none;
     border-left: 2.5px solid var(--pink-solid);
-    border-radius: 6px 12px 12px 6px;
+    border-radius: calc(var(--min-r-btn) * 0.45) var(--min-r-btn) var(--min-r-btn) calc(var(--min-r-btn) * 0.45);
     box-shadow: none;
   }
   html[data-style="minimal"] .fab,
   html[data-style="minimal"][data-theme="light"] .fab {
-    border-radius: 12px;
+    border-radius: var(--min-r-btn);
     background: var(--pink-tint);
     border: 1px solid var(--pink-solid);
     box-shadow: none;
@@ -3950,11 +3967,21 @@ html[data-style="minimal"] .toast,
 html[data-style="minimal"] .backup-banner {
   background: var(--sheet-bg);
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: var(--min-r-card);
   box-shadow: 0 12px 34px rgba(59, 35, 48, 0.14);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   color: var(--text);
+}
+@media (max-width: 899px) {
+  html[data-style="minimal"] dialog {
+    border-radius: var(--min-r-dialog) var(--min-r-dialog) 0 0;
+  }
+}
+@media (min-width: 900px) {
+  html[data-style="minimal"] dialog {
+    border-radius: var(--min-r-dialog);
+  }
 }
 html[data-style="minimal"] dialog::backdrop {
   background: var(--backdrop);
@@ -3968,13 +3995,13 @@ html[data-style="minimal"] .quick button:hover {
 html[data-style="minimal"] .toast-btn {
   background: var(--pink-solid);
   color: #ffffff;
-  border-radius: 10px;
+  border-radius: var(--min-r-seg);
   border: none;
 }
 html[data-style="minimal"] .vac-preview {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--min-r-btn);
 }
 
 /* ================= Minimal Header Live Weather (Open-Meteo) ================= */
@@ -4515,9 +4542,222 @@ html[data-style="minimal"] .more-folder-title {
   letter-spacing: 0.005em;
 }
 html[data-style="minimal"] .more-folder-icon {
+  border-radius: var(--min-r-btn);
   border: 1px solid color-mix(in srgb, var(--pink) 30%, transparent);
 }
 html[data-motion="off"] .more-folder-chevron {
   transition: none !important;
 }
+
+/* ================= Minimal Shape & Glass Fine-Tuning Controls ================= */
+
+html[data-style="minimal"] .tune-row {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: opacity 0.16s ease;
+}
+html[data-style="minimal"] .tune-row.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+html[data-style="minimal"] .tune-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html[data-style="minimal"] .tune-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+html[data-style="minimal"] .tune-val {
+  font-size: 12px;
+  color: var(--pink-text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+html[data-style="minimal"] .tune-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  margin: 4px 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  outline: none;
+  cursor: pointer;
+}
+html[data-style="minimal"] .tune-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--min-r-round-btn);
+  background: var(--pink-solid);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 35, 48, 0.22);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-radius 0.18s ease;
+}
+html[data-style="minimal"] .tune-range::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+html[data-style="minimal"] .tune-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--min-r-round-btn);
+  background: var(--pink-solid);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 35, 48, 0.22);
+  cursor: pointer;
+}
+
+/* ================= Minimal Independent Frosted Glass Effect ================= */
+
+html[data-style="minimal"][data-glass="soft"],
+html[data-style="minimal"][data-glass="strong"] {
+  --min-g: calc(var(--min-glass-amt, 55) / 100);
+  --min-glass-blur: calc(6px + 18px * var(--min-g));
+  --min-glass-blur-sm: calc(3px + 11px * var(--min-g));
+  --min-glass-sat: calc(118% + 52% * var(--min-g));
+  --min-glass-bg: color-mix(in srgb, #fff0f7 calc(6% + 10% * var(--min-g)), transparent);
+  --min-glass-bg-strong: color-mix(in srgb, #fff0f7 calc(10% + 14% * var(--min-g)), transparent);
+  --min-glass-sheet: color-mix(in srgb, #281b27 calc(78% - 18% * var(--min-g)), transparent);
+  --min-glass-border: color-mix(in srgb, #fff2f8 calc(18% + 26% * var(--min-g)), transparent);
+  --min-glass-spec: color-mix(in srgb, #ffffff calc(14% + 26% * var(--min-g)), transparent);
+  --min-glass-drop: color-mix(in srgb, #0a040c calc(14% + 18% * var(--min-g)), transparent);
+  --min-glass-drop-sm: color-mix(in srgb, #0a040c calc(10% + 12% * var(--min-g)), transparent);
+  --min-glass-shadow: inset 0 1px 0 var(--min-glass-spec), 0 10px 28px var(--min-glass-drop);
+  --min-glass-shadow-sm: inset 0 1px 0 var(--min-glass-spec), 0 4px 14px var(--min-glass-drop-sm);
+}
+
+html[data-style="minimal"][data-theme="light"][data-glass="soft"],
+html[data-style="minimal"][data-theme="light"][data-glass="strong"] {
+  --min-glass-bg: color-mix(in srgb, #ffffff calc(34% + 30% * var(--min-g)), transparent);
+  --min-glass-bg-strong: color-mix(in srgb, #ffffff calc(46% + 32% * var(--min-g)), transparent);
+  --min-glass-sheet: color-mix(in srgb, #fff8fc calc(82% - 16% * var(--min-g)), transparent);
+  --min-glass-border: color-mix(in srgb, #ffffff calc(56% + 38% * var(--min-g)), transparent);
+  --min-glass-spec: color-mix(in srgb, #ffffff calc(68% + 30% * var(--min-g)), transparent);
+  --min-glass-drop: color-mix(in srgb, #9e456d calc(8% + 11% * var(--min-g)), transparent);
+  --min-glass-drop-sm: color-mix(in srgb, #9e456d calc(6% + 8% * var(--min-g)), transparent);
+}
+
+/* Primary frosted glass cards, panels & calendar container */
+html[data-style="minimal"][data-glass="soft"] :is(.fin-card, .st-card, .more-card, .cal, .place-bar, .vac-preview),
+html[data-style="minimal"][data-glass="strong"] :is(.fin-card, .st-card, .more-card, .cal, .place-bar, .vac-preview),
+html[data-style="minimal"][data-theme="light"][data-glass="soft"] :is(.fin-card, .st-card, .more-card, .cal, .place-bar, .vac-preview),
+html[data-style="minimal"][data-theme="light"][data-glass="strong"] :is(.fin-card, .st-card, .more-card, .cal, .place-bar, .vac-preview) {
+  background: var(--min-glass-bg);
+  border-color: var(--min-glass-border);
+  box-shadow: var(--min-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur)) saturate(var(--min-glass-sat));
+}
+
+/* Frosted calendar cells & columns */
+html[data-style="minimal"][data-glass="soft"] :is(.mcell:not(.today), .cal-col:not(.today):not(.drop)),
+html[data-style="minimal"][data-glass="strong"] :is(.mcell:not(.today), .cal-col:not(.today):not(.drop)) {
+  background: var(--min-glass-bg);
+  border-color: var(--min-glass-border);
+  box-shadow: var(--min-glass-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+}
+html[data-style="minimal"][data-glass="soft"] :is(.mcell.today, .cal-col.today),
+html[data-style="minimal"][data-glass="strong"] :is(.mcell.today, .cal-col.today) {
+  background: color-mix(in srgb, var(--pink-tint) 72%, var(--min-glass-bg-strong));
+  border-color: color-mix(in srgb, var(--pink) 52%, var(--min-glass-border));
+  box-shadow: var(--min-glass-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+}
+
+/* Frosted controls, segmented tracks, inputs & icon buttons */
+html[data-style="minimal"][data-glass="soft"] :is(.small-btn:not(.pink), .chip:not(.active), .copy-msg-btn, .btn.ghost, .segmented, .icon-btn, .field input, .field select, .field textarea, .search-box input),
+html[data-style="minimal"][data-glass="strong"] :is(.small-btn:not(.pink), .chip:not(.active), .copy-msg-btn, .btn.ghost, .segmented, .icon-btn, .field input, .field select, .field textarea, .search-box input),
+html[data-style="minimal"][data-theme="light"][data-glass="soft"] :is(.small-btn:not(.pink), .chip:not(.active), .copy-msg-btn, .btn.ghost, .segmented, .icon-btn, .field input, .field select, .field textarea, .search-box input),
+html[data-style="minimal"][data-theme="light"][data-glass="strong"] :is(.small-btn:not(.pink), .chip:not(.active), .copy-msg-btn, .btn.ghost, .segmented, .icon-btn, .field input, .field select, .field textarea, .search-box input) {
+  background: var(--min-glass-bg);
+  border-color: var(--min-glass-border);
+  box-shadow: var(--min-glass-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+}
+html[data-style="minimal"][data-glass="soft"] .seg.active,
+html[data-style="minimal"][data-glass="strong"] .seg.active {
+  background: color-mix(in srgb, var(--pink-tint) 72%, var(--min-glass-bg-strong));
+  box-shadow: inset 0 1px 0 var(--min-glass-spec), inset 0 0 0 1px color-mix(in srgb, var(--pink) 42%, transparent);
+}
+html[data-style="minimal"][data-glass="soft"] :is(.field input, .field select, .field textarea, .search-box input):focus,
+html[data-style="minimal"][data-glass="strong"] :is(.field input, .field select, .field textarea, .search-box input):focus {
+  background: var(--min-glass-bg-strong);
+  border-color: var(--pink-solid);
+}
+
+/* Frosted lessons */
+html[data-style="minimal"][data-glass="soft"] .lesson.student,
+html[data-style="minimal"][data-glass="strong"] .lesson.student {
+  background: color-mix(in srgb, var(--pink-tint) 68%, var(--min-glass-bg-strong));
+  border-color: color-mix(in srgb, var(--pink) 42%, var(--min-glass-border));
+  border-left: 3px solid var(--pink-solid);
+  box-shadow: var(--min-glass-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+}
+html[data-style="minimal"][data-glass="soft"] .lesson.group,
+html[data-style="minimal"][data-glass="strong"] .lesson.group {
+  background: color-mix(in srgb, var(--group-tint) 70%, var(--min-glass-bg-strong));
+  border-color: color-mix(in srgb, var(--group) 38%, var(--min-glass-border));
+  border-left: 3px solid var(--group);
+  box-shadow: var(--min-glass-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+}
+
+/* Frosted navigation bar, dialogs, quick menu, toast & banner */
+html[data-style="minimal"][data-glass="soft"] .tabbar,
+html[data-style="minimal"][data-glass="strong"] .tabbar,
+html[data-style="minimal"][data-theme="light"][data-glass="soft"] .tabbar,
+html[data-style="minimal"][data-theme="light"][data-glass="strong"] .tabbar {
+  background: var(--min-glass-sheet);
+  border-color: var(--min-glass-border);
+  box-shadow: inset 0 1px 0 var(--min-glass-spec);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur)) saturate(var(--min-glass-sat));
+}
+html[data-style="minimal"][data-glass="soft"] :is(.quick button, dialog, .toast, .backup-banner),
+html[data-style="minimal"][data-glass="strong"] :is(.quick button, dialog, .toast, .backup-banner),
+html[data-style="minimal"][data-theme="light"][data-glass="soft"] :is(.quick button, dialog, .toast, .backup-banner),
+html[data-style="minimal"][data-theme="light"][data-glass="strong"] :is(.quick button, dialog, .toast, .backup-banner) {
+  background: var(--min-glass-sheet);
+  border-color: var(--min-glass-border);
+  box-shadow: var(--min-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur)) saturate(var(--min-glass-sat));
+}
+html[data-style="minimal"][data-glass="soft"] .fab,
+html[data-style="minimal"][data-glass="strong"] .fab,
+html[data-style="minimal"][data-theme="light"][data-glass="soft"] .fab,
+html[data-style="minimal"][data-theme="light"][data-glass="strong"] .fab {
+  background: color-mix(in srgb, var(--pink-tint) 75%, var(--min-glass-bg-strong));
+  border-color: color-mix(in srgb, var(--pink-solid) 65%, var(--min-glass-border));
+  box-shadow: var(--min-glass-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+  backdrop-filter: blur(var(--min-glass-blur-sm)) saturate(var(--min-glass-sat));
+}
+html[data-style="minimal"][data-glass="soft"] .mcell:not(.today):hover,
+html[data-style="minimal"][data-glass="strong"] .mcell:not(.today):hover {
+  background: var(--min-glass-bg-strong);
+  border-color: color-mix(in srgb, var(--pink) 36%, var(--min-glass-border));
+}
+html[data-style="minimal"] .side-brand,
+html[data-style="minimal"][data-weather="on"] .weather-bg-side {
+  border-radius: var(--min-r-card);
+}
+html[data-style="minimal"] .mchip {
+  max-width: 100%;
+}
+
+
 
